@@ -1,4 +1,4 @@
-         name: IndexNow
+name: IndexNow
 'on':
   workflow_dispatch:
   push:
