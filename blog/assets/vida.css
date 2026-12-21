@@ -1,0 +1,15 @@
+.quick {margin-top:20px}
+.balance {padding:20px 22px;background:var(--blue);color:white;border-radius:10px;font-size:15px}
+.balance output{font:normal clamp(29px,4vw,42px)/1.25 Georgia,serif;color:var(--gold);margin:4px 0}
+#detail{font-size:14px;color:#e5edf6}
+.calc input:invalid{border-color:#a8291a}
+.notice p{margin-top:8px;font:italic 21px/1.45 Georgia,serif;color:var(--blue)}
+.math dl>*:nth-child(5),.math dl>*:nth-child(6){font-weight:400;padding:0}
+.math dl>*:nth-child(7),.math dl>*:nth-child(8){font-weight:bold;padding:6px 0}
+.health{border-bottom:1px solid var(--line);padding-bottom:35px}
+.health img{width:180px;border-radius:8px}
+.health div{flex:1}
+.feature img,.visual img{object-position:50% 45%}
+@media(min-width:731px) and (max-width:1000px){.visual,.feature{display:flex;flex-direction:column;align-items:stretch;gap:18px}.visual img,.feature img{height:auto;max-height:none}.pitch{width:100%;padding-top:16px}}
+@media(max-width:920px){.health img{width:min(100%,320px)}}
+@media(max-width:410px){td,th{font-size:13px;padding-inline:4px}.kicker{letter-spacing:.08em}.math dl>*:nth-last-child(-n+2){font-size:1em}}
