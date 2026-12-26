@@ -3,6 +3,8 @@
 <html lang="es-US">
 <head>
 <script src="/assets/epg-analytics-pilot.js" defer></script>
+<link rel="stylesheet" href="/assets/epg-consent-pilot.css">
+<script src="/assets/epg-consent-pilot.js" defer></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>General Liability para negocios en Houston, TX | Golden EPG Group</title>
@@ -20,7 +22,7 @@
 <meta content="https://seguros.goldenepggroup.com/general-liability/" property="og:url"/>
 <meta content="https://seguros.goldenepggroup.com/assets/New_Office_Golden_EPG.png" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<script>
+<script type="text/plain" data-epg-disabled="meta-pixel">
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -1142,9 +1144,9 @@ body.no-scroll .gigi-launcher,body.no-scroll .gigi-panel{visibility:hidden;point
 </style>
 </head>
 <body><a class="skip-link" href="#contenido">Saltar al contenido</a>
-<noscript>
+<template data-epg-disabled="meta-noscript">
 <img alt="" height="1" src="https://www.facebook.com/tr?id=2060404818103360&amp;ev=PageView&amp;noscript=1" style="display:none" width="1"/>
-</noscript>
+</template>
 <div aria-hidden="true" aria-labelledby="quoteTitle" aria-modal="true" class="modal-backdrop" id="quoteModal" role="dialog">
 <div class="modal">
 <div class="modal-header">
@@ -1449,7 +1451,7 @@ body.no-scroll .gigi-launcher,body.no-scroll .gigi-panel{visibility:hidden;point
 <div class="container">
 <div class="map-section reveal">
 <div class="map-info"><h3>Golden EPG Group General Liability Insurance Houston</h3><p>6666 Harwin Dr Suite 157<br/>Houston, TX 77036</p><p class="map-trust">Atendemos negocios, contratistas y profesionales en Houston y Texas con asesoría bilingüe en General Liability Insurance.</p><a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&amp;destination=6666+Harwin+Dr+Suite+157+Houston+TX+77036" rel="noopener" target="_blank">Cómo llegar</a><p style="font-size:13px;color:#6b7c8f;margin-top:10px;">Atención por cita o consulta telefónica disponible.</p></div>
-<div class="map-wrap"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=6666%20Harwin%20Dr%20Suite%20157%20Houston%20TX%2077036&amp;output=embed" title="Mapa de Golden EPG Group, 6666 Harwin Dr Suite 157, Houston"></iframe></div>
+<div class="map-wrap"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-epg-map-src="https://www.google.com/maps?q=6666%20Harwin%20Dr%20Suite%20157%20Houston%20TX%2077036&amp;output=embed" title="Mapa de Golden EPG Group, 6666 Harwin Dr Suite 157, Houston"></iframe></div>
 </div>
 </div>
 </section><section class="section" id="faq">
@@ -1668,7 +1670,7 @@ body.no-scroll .gigi-launcher,body.no-scroll .gigi-panel{visibility:hidden;point
     setSubmittingState(formEl, false);
     if(ok){
       formEl.reset();
-      if(window.fbq) fbq('track','Lead');
+      /* Pilot: advertising event disabled pending privacy review. if(window.fbq) fbq('track','Lead'); */
       showLeadSuccess();
       if (window.GoldenEPGPilotAnalytics) window.GoldenEPGPilotAnalytics.recordLead();
     }else{
