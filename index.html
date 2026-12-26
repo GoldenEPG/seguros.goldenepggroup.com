@@ -8,6 +8,8 @@
 <html lang="es-US">
 <head>
   <script src="/assets/epg-analytics-pilot.js" defer></script>
+  <link rel="stylesheet" href="/assets/epg-consent-pilot.css">
+  <script src="/assets/epg-consent-pilot.js" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agencia de seguros en Houston, Texas | Golden EPG Group</title>
@@ -26,7 +28,7 @@
   <meta property="og:image" content="https://seguros.goldenepggroup.com/assets/web_principal.png">
   <meta name="twitter:card" content="summary_large_image">
 
-  <script>
+  <script type="text/plain" data-epg-disabled="meta-pixel">
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -38,10 +40,10 @@
   fbq('init', '2060404818103360');
   fbq('track', 'PageView');
   </script>
-  <noscript>
+  <template data-epg-disabled="meta-noscript">
     <img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=2060404818103360&ev=PageView&noscript=1"/>
-  </noscript>
+  </template>
 
   <script type="application/ld+json">
   {
@@ -3154,7 +3156,7 @@
           <iframe
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
-            src="https://www.google.com/maps?q=6666%20Harwin%20Dr%20Suite%20157%20Houston%20TX%2077036&output=embed">
+            data-epg-map-src="https://www.google.com/maps?q=6666%20Harwin%20Dr%20Suite%20157%20Houston%20TX%2077036&output=embed">
           </iframe>
         </div>
       </div>
@@ -3521,7 +3523,7 @@
 
         if (ok) {
           formEl.reset();
-          if (window.fbq) fbq('track', 'Lead');
+          /* Pilot: advertising event disabled pending privacy review. if (window.fbq) fbq('track', 'Lead'); */
           showLeadSuccess();
           if (window.GoldenEPGPilotAnalytics) window.GoldenEPGPilotAnalytics.recordLead();
         } else {
