@@ -2600,6 +2600,7 @@
 #equipo .epg-team-note{color:#526476;font-size:14px;margin:22px 0 0;font-weight:600}
 @media(max-width:760px){#equipo .epg-equipo-grid{grid-template-columns:1fr;gap:16px}#equipo{scroll-margin-top:140px}}
 </style>
+<style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}#gigiMedicare{flex:none;color:#102f49;background:#f0f6fc;padding:8px 14px;text-align:left;font:400 14px/1.4 system-ui,sans-serif}#gigiMedicare summary{font-weight:700;cursor:pointer}#gigiMedicare>div{max-height:min(166px,23vh);overflow:auto}#gigiMedicare p{font:inherit;color:inherit;margin:6px 0}#gigiMedicare p+p{padding-top:7px;border-top:1px solid #b9ccdc}</style>
 </head>
 <body>
 
@@ -3341,7 +3342,7 @@
     <button class="floating-quote" type="button" data-open-quote>Cotizar</button>
   </div>
 
-  <button class="gigi-launcher" id="gigiLauncher" aria-label="Chat with Gigi">
+  <button class="gigi-launcher" id="gigiLauncher" aria-label="Conversar con Gigi">
     <img src="/assets/Gigi-Avatar.png" alt="Gigi Assistant">
   </button>
 
@@ -3354,15 +3355,15 @@
         <strong>Gigi</strong>
         <span>Asistente virtual de seguros</span>
       </div>
-      <button class="gigi-close" id="gigiClose" aria-label="Close">×</button>
+      <button class="gigi-close" id="gigiClose" aria-label="Cerrar el chat">×</button>
     </div>
 
-    <div class="gigi-body" id="gigiBody"></div>
+    <details id="gigiMedicare" open><summary>Medicare · Español / English</summary><div tabindex="0" role="region" aria-label="Aviso de Medicare"><p lang="es">No ofrecemos todos los planes disponibles en su área. Actualmente representamos a 10 organizaciones que ofrecen 97 productos en su área. Comuníquese con Medicare.gov o llame al 1-800-MEDICARE para obtener información sobre todas sus opciones.</p><p lang="en">We do not offer every plan available in your area. Currently we represent 10 organizations which offer 97 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.</p></div></details><div class="gigi-body" id="gigiBody"></div>
 
-    <div class="gigi-footer">
+    <div class="gigi-footer"><div id="gigiPrivacy" lang="es">No compartas números de Medicare o Seguro Social, datos médicos ni de pago. Agendar una cita no te inscribe en ningún plan. <a href="https://goldenepggroup.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacidad</a></div>
       <div class="gigi-inputrow">
-        <input class="gigi-input" id="gigiInput" type="text" placeholder="Hazle una pregunta a Gigi...">
-        <button class="gigi-send" id="gigiSend" aria-label="Send">➜</button>
+        <input aria-describedby="gigiPrivacy" class="gigi-input" id="gigiInput" type="text" placeholder="Hazle una pregunta a Gigi...">
+        <button class="gigi-send" id="gigiSend" aria-label="Enviar mensaje">➜</button>
       </div>
     </div>
   </div>
@@ -3614,28 +3615,28 @@
       const gigiScript = {
         opening: [
          "Hola, puedo ayudarte a revisar opciones de cobertura disponibles. ¿Qué estás buscando hoy?",
-         "Welcome. Are you looking for Medicare, ACA, Seguro de Vida, Dental & Vision, or Auto/Home/Commercial coverage?",
-         "Puedo guiarte a la categoría correcta y conectarte con un agente licenciado."
+         "Hola, ¿buscas información sobre Medicare, ACA, vida, dental, visión, auto, hogar o negocios?",
+         "Puedo guiarte a la categoría correcta y conectarte con un agente con licencia."
         ],
         medicare: [
           "Perfecto — pregunta rápida… ¿cumples 65 pronto o ya tienes Medicare?",
-          "Podemos revisar opciones de planes Medicare disponibles según tu ZIP code, doctores y recetas",
-          "Los beneficios, costos, redes y disponibilidad varían por condado, ZIP code y elegibilidad"
+          "Podemos revisar opciones de planes Medicare disponibles según tu código postal, doctores y recetas",
+          "Los beneficios, costos, redes y disponibilidad varían por condado, código postal y elegibilidad"
         ],
         aca: [
          "Entendido — ¿buscas opciones de seguro médico del Marketplace?",
-         "Podemos revisar posible elegibilidad para subsidios según tu hogar, ingreso, ZIP code y reglas del Marketplace.",
+         "Podemos revisar posible elegibilidad para subsidios según tu hogar, ingreso, código postal y reglas del Marketplace.",
          "Primas, subsidios, redes y disponibilidad de planes varían según los detalles de la solicitud y elegibilidad."
         ],
         life: [
-          "Good move — Seguro de Vida can be reviewed based on protection needs, budget and eligibility.",
-          "A licensed review can help compare Term Life, Whole Life and Opciones de gastos finales.",
+          "Podemos revisar opciones de seguro de vida según tus necesidades, presupuesto y elegibilidad.",
+          "Un agente con licencia puede ayudarte a comparar seguros de vida temporales, de vida entera y de gastos finales.",
           "¿Buscas protección familiar, gastos finales u opciones de seguro de vida a largo plazo?"
         ],
         dentalvision: [
-          "Perfect — Dental y Visión options can help with routine care, eye exams, lenses and dental services depending on plan availability.",
-          "Revisemos qué está disponible en tu ZIP code y quién necesita cobertura.",
-          "Dental y Visión plans can vary by provider network, ZIP code and benefits."
+          "Según el plan, el seguro dental y de visión puede ayudar con el costo de servicios dentales, exámenes de la vista y lentes.",
+          "Revisemos qué está disponible en tu código postal y quién necesita cobertura.",
+          "La red y los beneficios de los planes dentales y de visión varían según el plan y el código postal."
         ]
       };
 
@@ -3657,13 +3658,13 @@
         if (
           m.includes('aca') ||
           m.includes('obamacare') ||
-          m.includes('health') ||
+          m.includes('salud') || m.includes('médico') || m.includes('medico') || m.includes('subsidio') || m.includes('health') ||
           m.includes('subsidy') ||
           m.includes('marketplace')
         ) return 'aca';
 
         if (
-          m.includes('life insurance') ||
+          m.includes('vida') || m.includes('gastos finales') || m.includes('life insurance') ||
           m.includes('term life') ||
           m.includes('whole life') ||
           m.includes('final expense') ||
@@ -3672,7 +3673,7 @@
 
         if (
           m.includes('dental') ||
-          m.includes('vision') ||
+          m.includes('visión') || m.includes('lentes') || m.includes('vision') ||
           m.includes('eye') ||
           m.includes('eyes') ||
           m.includes('glasses') ||
@@ -3684,7 +3685,7 @@
         if (
           m.includes('auto') ||
           m.includes('car') ||
-          m.includes('home') ||
+          m.includes('casa') || m.includes('hogar') || m.includes('negocio') || m.includes('comercial') || m.includes('home') ||
           m.includes('commercial') ||
           m.includes('business') ||
           m.includes('general liability') ||
@@ -3737,10 +3738,10 @@
 
       function pushCalendly(intent){
         const messages = {
-          medicare: "Un agente licenciado puede revisar opciones Medicare disponibles según tu ZIP code, doctores, recetas y elegibilidad.",
-          aca: "Un agente licenciado puede revisar opciones del Marketplace según tu hogar, ingresos, ZIP code y elegibilidad.",
-          life: "Un agente licenciado puede revisar opciones de Seguro de Vida según tus metas de protección, presupuesto, elegibilidad y términos de la póliza.",
-          general: "Un agente licenciado puede revisar opciones de cobertura disponibles y contestar tus preguntas."
+          medicare: "Un agente con licencia puede revisar opciones Medicare disponibles según tu código postal, doctores, recetas y elegibilidad.",
+          aca: "Un agente con licencia puede revisar opciones del Marketplace según tu hogar, ingresos, código postal y elegibilidad.",
+          life: "Un agente con licencia puede revisar opciones de Seguro de Vida según tus metas de protección, presupuesto, elegibilidad y términos de la póliza.",
+          general: "Un agente con licencia puede revisar opciones de cobertura disponibles y contestar tus preguntas."
         };
 
         addHtmlMessage(`
@@ -3751,7 +3752,7 @@
         `);
 
         addOptions([
-          { label:'Llamar Now', action: () => window.location.href = 'tel:7136379220' },
+          { label:'Llamar ahora', action: () => window.location.href = 'tel:7136379220' },
           {
             label:'Seguir explorando',
             action: () => {
@@ -3768,15 +3769,15 @@
         addMessage(randomFrom(gigiScript.medicare));
         addOptions([
           { label:'Ya tengo Medicare', action: () => {
-            addMessage('Excelente. Podemos revisar opciones disponibles según tu ZIP code, doctores, recetas y elegibilidad.');
+            addMessage('Excelente. Podemos revisar opciones disponibles según tu código postal, doctores, recetas y elegibilidad.');
             pushCalendly('medicare');
           }},
           { label:'Cumplo 65 pronto', action: () => {
-            addMessage('Un agente licenciado puede explicar tiempos de inscripción, opciones disponibles y próximos pasos.');
+            addMessage('Un agente con licencia puede explicar tiempos de inscripción, opciones disponibles y próximos pasos.');
             pushCalendly('medicare');
           }},
           { label:'Solo estoy explorando', action: () => {
-            addMessage('Está bien. Un agente licenciado puede revisar opciones disponibles y contestar tus preguntas.');
+            addMessage('Está bien. Un agente con licencia puede revisar opciones disponibles y contestar tus preguntas.');
             pushCalendly('medicare');
           }}
         ]);
@@ -3786,15 +3787,15 @@
         addMessage(randomFrom(gigiScript.aca));
         addOptions([
           { label:'Necesito menor costo', action: () => {
-            addMessage('Podemos revisar opciones disponibles según tu hogar, ingresos, ZIP code y elegibilidad.');
+            addMessage('Podemos revisar opciones disponibles según tu hogar, ingresos, código postal y elegibilidad.');
             pushCalendly('aca');
           }},
-          { label:'Need Better Coberturas', action: () => {
+          { label:'Busco mejor cobertura', action: () => {
             addMessage('Revisemos mejor protección, no solo precio.');
             pushCalendly('aca');
           }},
-          { label:'Lost Coberturas', action: () => {
-            addMessage('Un agente licenciado puede revisar si un Periodo Especial de Inscripción pudiera aplicar según tu situación.');
+          { label:'Perdí mi cobertura', action: () => {
+            addMessage('Un agente con licencia puede revisar si un Periodo Especial de Inscripción pudiera aplicar según tu situación.');
             pushCalendly('aca');
           }}
         ]);
@@ -3803,11 +3804,11 @@
       function dentalVisionFlow(){
         addMessage(randomFrom(gigiScript.dentalvision));
         addOptions([
-          { label:'Dental Coberturas', action: () => {
-            addMessage('Excelente. Podemos revisar opciones de planes dentales según tu ZIP code y necesidades.');
+          { label:'Cobertura dental', action: () => {
+            addMessage('Excelente. Podemos revisar opciones de planes dentales según tu código postal y necesidades.');
             pushCalendly('general');
           }},
-          { label:'Vision Coberturas', action: () => {
+          { label:'Cobertura de visión', action: () => {
             addMessage('Perfecto. Podemos revisar opciones de visión para exámenes, lentes, armazones y acceso a red.');
             pushCalendly('general');
           }},
@@ -3822,22 +3823,22 @@
         addMessage(randomFrom(gigiScript.life));
         addOptions([
           { label:'Protección', action: () => {
-            addMessage('Good. Protección first, then strategy.');
+            addMessage('Empecemos por lo que quieres proteger.');
             pushCalendly('life');
           }},
           { label:'Planificación a largo plazo', action: () => {
-            addMessage('A licensed agent can explain available Seguro de Vida options based on policy terms, goals and eligibility.');
+            addMessage('Un agente con licencia puede explicarte las opciones de seguro de vida según tus objetivos, elegibilidad y las condiciones de cada póliza.');
             pushCalendly('life');
           }},
           { label:'Ambos', action: () => {
-            addMessage('Un agente licenciado puede revisar si este tipo de póliza puede ajustarse a tus metas de protección y presupuesto.');
+            addMessage('Un agente con licencia puede revisar si este tipo de póliza puede ajustarse a tus metas de protección y presupuesto.');
             pushCalendly('life');
           }}
         ]);
       }
 
       function pncFlow(){
-        addMessage('Perfect — cobertura de Auto, Casa y Comercial is handled on our dedicated quote page. I’ll take you there now.');
+        addMessage('Te llevaré a la página de cotizaciones de auto, hogar y negocios.');
         setTimeout(() => {
           window.location.href = 'https://seguros.goldenepggroup.com/aseguranza/';
         }, 800);
@@ -3849,7 +3850,7 @@
           { label:'Medicare', action: medicareFlow },
           { label:'ACA (Obamacare)', action: acaFlow },
           { label:'Seguro de Vida', action: lifeFlow },
-          { label:'Dental & Vision', action: dentalVisionFlow },
+          { label:'Dental y visión', action: dentalVisionFlow },
           { label:'Auto, Casa y Comercial', action: pncFlow },
           { label:'Hablar con un experto', action: () => pushCalendly('general') }
         ]);
@@ -3867,7 +3868,7 @@
           lower.includes('quote')
         ) {
           addMessage("Revisemos opciones disponibles según tu información.");
-          addMessage("Un agente licenciado puede explicar costos, elegibilidad y opciones de cobertura disponibles.");
+          addMessage("Un agente con licencia puede explicar costos, elegibilidad y opciones de cobertura disponibles.");
           pushCalendly('general');
           return;
         }
@@ -3909,7 +3910,7 @@
           { label:'Medicare', action: medicareFlow },
           { label:'ACA (Obamacare)', action: acaFlow },
           { label:'Seguro de Vida', action: lifeFlow },
-          { label:'Dental & Vision', action: dentalVisionFlow },
+          { label:'Dental y visión', action: dentalVisionFlow },
           { label:'Auto, Casa y Comercial', action: pncFlow },
           { label:'Hablar con un experto', action: () => pushCalendly('general') }
         ]);

@@ -378,6 +378,7 @@
       .quote-option{min-height:145px}
     }
   </style>
+<style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}#gigiMedicare{flex:none;color:#102f49;background:#f0f6fc;padding:8px 14px;text-align:left;font:400 14px/1.4 system-ui,sans-serif}#gigiMedicare summary{font-weight:700;cursor:pointer}#gigiMedicare>div{max-height:min(166px,23vh);overflow:auto}#gigiMedicare p{font:inherit;color:inherit;margin:6px 0}#gigiMedicare p+p{padding-top:7px;border-top:1px solid #b9ccdc}</style>
 </head>
 
 <body>
@@ -852,20 +853,20 @@
     <button class="floating-quote" type="button" data-open-quote>Cotizar</button>
   </div>
 
-  <button class="gigi-launcher" id="gigiLauncher" aria-label="Chat with Gigi">
+  <button class="gigi-launcher" id="gigiLauncher" aria-label="Conversar con Gigi">
     <img src="/assets/Gigi-Avatar.png" alt="Gigi Assistant">
   </button>
 
   <div class="gigi-panel" id="gigiPanel" aria-hidden="true">
     <div class="gigi-head">
       <div class="gigi-avatar"><img src="/assets/Gigi-Avatar.png" alt="Gigi"></div>
-      <div class="gigi-headtext"><strong>Gigi</strong><span>Asistente virtual bilingüe</span></div>
+      <div class="gigi-headtext"><strong>Gigi</strong><span>Asistente virtual de seguros</span></div>
       <button class="gigi-close" id="gigiClose" aria-label="Cerrar chat">×</button>
     </div>
-    <div class="gigi-body" id="gigiBody"></div>
-    <div class="gigi-footer">
+    <details id="gigiMedicare" open><summary>Medicare · Español / English</summary><div tabindex="0" role="region" aria-label="Aviso de Medicare"><p lang="es">No ofrecemos todos los planes disponibles en su área. Actualmente representamos a 10 organizaciones que ofrecen 97 productos en su área. Comuníquese con Medicare.gov o llame al 1-800-MEDICARE para obtener información sobre todas sus opciones.</p><p lang="en">We do not offer every plan available in your area. Currently we represent 10 organizations which offer 97 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.</p></div></details><div class="gigi-body" id="gigiBody"></div>
+    <div class="gigi-footer"><div id="gigiPrivacy" lang="es">No compartas números de Medicare o Seguro Social, datos médicos ni de pago. Agendar una cita no te inscribe en ningún plan. <a href="https://goldenepggroup.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacidad</a></div>
       <div class="gigi-inputrow">
-        <input class="gigi-input" id="gigiInput" type="text" placeholder="Pregúntale a Gigi...">
+        <input aria-describedby="gigiPrivacy" class="gigi-input" id="gigiInput" type="text" placeholder="Pregúntale a Gigi...">
         <button class="gigi-send" id="gigiSend" aria-label="Enviar">➜</button>
       </div>
     </div>
@@ -1112,11 +1113,11 @@
       }
 
       function pushCalendly(){
-        addHtmlMessage(`<div><p style="margin:0 0 10px 0;">Podemos revisar tus opciones con tu ZIP code, doctores, medicamentos y presupuesto. Agenda una llamada o llama ahora.</p><a href="${calendlyUrl}" target="_blank" rel="noopener" class="gigi-calendly-btn">Agendar llamada</a></div>`);
+        addHtmlMessage(`<div><p style="margin:0 0 10px 0;">Podemos revisar tus opciones con tu código postal, doctores, medicamentos y presupuesto. Agenda una llamada o llama ahora.</p><a href="${calendlyUrl}" target="_blank" rel="noopener" class="gigi-calendly-btn">Agendar llamada</a></div>`);
         addOptions([
           {label:'Llamar ahora',action:()=>window.location.href='tel:7136379220'},
           {label:'Cotizar en la página',action:()=>{document.querySelector('[data-open-quote]').click();gigiPanel.classList.remove('show')}},
-          {label:'Auto, Home & Commercial',action:()=>window.location.href='https://seguros.goldenepggroup.com/aseguranza/'}
+          {label:'Auto, hogar y negocios',action:()=>window.location.href='https://seguros.goldenepggroup.com/aseguranza/'}
         ]);
       }
 
@@ -1124,10 +1125,10 @@
         gigiBody.innerHTML='';
         addMessage('Hola, soy Gigi 👋 ¿Qué quieres revisar sobre cobertura médica en Texas?');
         addOptions([
-          {label:'ACA / Obamacare',action:()=>{addMessage('Podemos revisar opciones ACA Marketplace, posibles subsidios y costos según tu ZIP code.');pushCalendly()}},
+          {label:'ACA / Obamacare',action:()=>{addMessage('Podemos revisar opciones ACA Marketplace, posibles subsidios y costos según tu código postal.');pushCalendly()}},
           {label:'Doctores y medicamentos',action:()=>{addMessage('Podemos ayudarte a organizar la información que conviene revisar antes de elegir un plan.');pushCalendly()}},
           {label:'Medicare',action:()=>{addMessage('Medicare se revisa por separado de ACA. Podemos orientarte según tu elegibilidad.');pushCalendly()}},
-          {label:'Auto, Home & Commercial',action:()=>window.location.href='https://seguros.goldenepggroup.com/aseguranza/'}
+          {label:'Auto, hogar y negocios',action:()=>window.location.href='https://seguros.goldenepggroup.com/aseguranza/'}
         ]);
       }
 
@@ -1152,7 +1153,7 @@
         gigiInput.value='';
         const lower=text.toLowerCase();
         if(lower.includes('auto')||lower.includes('casa')||lower.includes('home')||lower.includes('commercial')||lower.includes('comercial')){
-          addMessage('Para Auto, Home & Commercial te llevo a la página correcta.');
+          addMessage('Te llevaré a la página de seguros de auto, hogar y negocios.');
           setTimeout(()=>window.location.href='https://seguros.goldenepggroup.com/aseguranza/',800);
         }else{
           pushCalendly();

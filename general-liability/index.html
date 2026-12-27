@@ -1139,6 +1139,7 @@ body.no-scroll .gigi-launcher,body.no-scroll .gigi-panel{visibility:hidden;point
  .header .header-actions .btn{flex:1;min-width:0}
 }
 </style>
+<style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}</style>
 </head>
 <body><a class="skip-link" href="#contenido">Saltar al contenido</a>
 <noscript>
@@ -1506,7 +1507,7 @@ body.no-scroll .gigi-launcher,body.no-scroll .gigi-panel{visibility:hidden;point
 <div aria-hidden="true" class="gigi-panel" id="gigiPanel">
 <div class="gigi-head"><div class="gigi-avatar"><img alt="Gigi" src="https://seguros.goldenepggroup.com/assets/Gigi-Avatar.png"/></div><div class="gigi-headtext"><strong>Hola, soy Gigi</strong><span>Asistente virtual de Golden EPG Group</span></div><button aria-label="Cerrar" class="gigi-close" id="gigiClose">×</button></div>
 <div class="gigi-body" id="gigiBody"></div>
-<div class="gigi-footer"><div class="gigi-inputrow"><input aria-label="Pregunta para el asistente Gigi" class="gigi-input" id="gigiInput" placeholder="Escribe tu pregunta..." type="text"/><button aria-label="Enviar" class="gigi-send" id="gigiSend">➜</button></div><a class="gigi-calendly-btn" href="https://calendly.com/myphinsurance/30min" rel="noopener" target="_blank">Agendar llamada</a></div>
+<div class="gigi-footer"><div id="gigiPrivacy" lang="es">No compartas números de Medicare o Seguro Social, datos médicos ni de pago. Agendar una cita no te inscribe en ningún plan. <a href="https://goldenepggroup.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacidad</a></div><div class="gigi-inputrow"><input aria-describedby="gigiPrivacy" aria-label="Pregunta para el asistente Gigi" class="gigi-input" id="gigiInput" placeholder="Escribe tu pregunta..." type="text"/><button aria-label="Enviar" class="gigi-send" id="gigiSend">➜</button></div><a class="gigi-calendly-btn" href="https://calendly.com/myphinsurance/30min" rel="noopener" target="_blank">Agendar llamada</a></div>
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function(){
@@ -1691,9 +1692,9 @@ body.no-scroll .gigi-launcher,body.no-scroll .gigi-panel{visibility:hidden;point
   let closedReminderTimer = null;
   let gigiOpenedOnce = false;
 
-  const firstQuestion = '¿Quieres revisar General Liability, BOP u otra cobertura comercial?';
+  const firstQuestion = '¿Quieres revisar responsabilidad civil general, una póliza para propietarios de negocios (BOP) u otra cobertura comercial?';
   const secondQuestion = 'Puedo ayudarte a cotizar General Liability, Professional Liability, Umbrella, BOP o Commercial Auto. ¿Cuál necesitas?';
-  const comebackQuestion = '¿Quieres que te ayude a revisar una opción de General Liability Insurance hoy?';
+  const comebackQuestion = '¿Quieres que te ayude a revisar una opción de Responsabilidad civil general hoy?';
 
   function addGigiMessage(text, type='bot'){
     const div = document.createElement('div');
@@ -1707,7 +1708,7 @@ body.no-scroll .gigi-launcher,body.no-scroll .gigi-panel{visibility:hidden;point
     const wrap = document.createElement('div');
     wrap.className = 'gigi-options';
     [
-      {label:'Seguro Comercial', action:() => {gigiUserInteracted = true; addGigiMessage('General Liability Insurance','user'); openQuoteModal(); startForm('commercial');}},
+      {label:'Seguro Comercial', action:() => {gigiUserInteracted = true; addGigiMessage('Responsabilidad civil general','user'); openQuoteModal(); startForm('commercial');}},
       {label:'Seguro Personal', action:() => {gigiUserInteracted = true; addGigiMessage('Seguro Personal','user'); openQuoteModal(); startForm('personal');}},
       {label:'Hablar con un agente', action:() => {gigiUserInteracted = true; window.location.href='tel:+17135305543';}}
     ].forEach(opt => {

@@ -2012,7 +2012,8 @@
 }
 #coberturas,#limites-texas,#opciones-texas,#precio,#comparar,#oficina{scroll-margin-top:110px}
 </style>
-<link href="https://seguros.goldenepggroup.com/seguros-de-autos/" hreflang="es-US" rel="alternate"/><link href="https://seguros.goldenepggroup.com/seguros-de-autos/" hreflang="x-default" rel="alternate"/></head>
+<link href="https://seguros.goldenepggroup.com/seguros-de-autos/" hreflang="es-US" rel="alternate"/><link href="https://seguros.goldenepggroup.com/seguros-de-autos/" hreflang="x-default" rel="alternate"/><style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}</style>
+</head>
 <body>
 <noscript>
 <img alt="" height="1" src="https://www.facebook.com/tr?id=2060404818103360&amp;ev=PageView&amp;noscript=1" style="display:none" width="1"/>
@@ -2362,7 +2363,7 @@
 </div>
 </div>
 </div>
-<button aria-label="Chat with Gigi, Golden EPG Group virtual assistant" class="gigi-launcher" id="gigiLauncher">
+<button aria-label="Conversar con Gigi" class="gigi-launcher" id="gigiLauncher">
 <img alt="Gigi virtual assistant" src="/assets/Gigi-Avatar.png"/>
 </button>
 <div aria-hidden="true" aria-label="Gigi virtual assistant" class="gigi-panel" id="gigiPanel">
@@ -2374,13 +2375,13 @@
 <strong>Gigi</strong>
 <span>Seguros de auto • Inglés / Español</span>
 </div>
-<button aria-label="Close Gigi" class="gigi-close" id="gigiClose" type="button">×</button>
+<button aria-label="Cerrar el chat" class="gigi-close" id="gigiClose" type="button">×</button>
 </div>
 <div class="gigi-body" id="gigiBody"></div>
-<div class="gigi-footer">
+<div class="gigi-footer"><div id="gigiPrivacy" lang="es">No compartas números de Medicare o Seguro Social, datos médicos ni de pago. Agendar una cita no te inscribe en ningún plan. <a href="https://goldenepggroup.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacidad</a></div>
 <div class="gigi-inputrow">
-<input aria-label="Ask Gigi a question" class="gigi-input" id="gigiInput" placeholder="Ask Gigi a question..." type="text"/>
-<button aria-label="Send message" class="gigi-send" id="gigiSend" type="button">➜</button>
+<input aria-describedby="gigiPrivacy" aria-label="Pregunta para Gigi" class="gigi-input" id="gigiInput" placeholder="Pregúntale a Gigi..." type="text"/>
+<button aria-label="Enviar mensaje" class="gigi-send" id="gigiSend" type="button">➜</button>
 </div>
 </div>
 </div>
@@ -2588,7 +2589,7 @@ document.addEventListener('DOMContentLoaded',function(){
     {label:'Ver coberturas',action:()=>go('coberturas')},
     {label:'Límites 30/60/25 de Texas',action:()=>go('limites-texas')},
     {label:'¿Qué afecta el precio?',action:()=>go('precio')},
-    {label:'Quiero Liability solamente',action:()=>window.location.href='/liability-car-insurance/'},
+    {label:'Solo quiero responsabilidad civil',action:()=>window.location.href='/liability-car-insurance/'},
     {label:'Solicitar cotización',action:()=>go('cotizacion')},
     {label:'Ver la oficina en Houston',action:()=>go('oficina')}
   ])}

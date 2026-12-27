@@ -1785,7 +1785,8 @@
   .auto-showcase-image img{max-height:260px}
 }
 </style>
-</meta></meta></head>
+</meta></meta><style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}</style>
+</head>
 <body>
 <noscript>
 <img alt="" height="1" src="https://www.facebook.com/tr?id=2060404818103360&amp;ev=PageView&amp;noscript=1" style="display:none" width="1"/>
@@ -2182,9 +2183,9 @@
 <button aria-label="Close Gigi" class="gigi-close" id="gigiClose" type="button">×</button>
 </div>
 <div class="gigi-body" id="gigiBody"></div>
-<div class="gigi-footer">
+<div class="gigi-footer"><div id="gigiPrivacy" lang="en">Do not share Medicare or Social Security numbers, medical details or payment information. Booking does not enroll you in a plan. <a href="https://goldenepggroup.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>
 <div class="gigi-inputrow">
-<input aria-label="Ask Gigi a question" class="gigi-input" id="gigiInput" placeholder="Ask Gigi a question..." type="text"/>
+<input aria-describedby="gigiPrivacy" aria-label="Ask Gigi a question" class="gigi-input" id="gigiInput" placeholder="Ask Gigi a question..." type="text"/>
 <button aria-label="Send message" class="gigi-send" id="gigiSend" type="button">➜</button>
 </div>
 </div>
