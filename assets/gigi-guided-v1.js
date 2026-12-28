@@ -80,9 +80,22 @@ document.addEventListener('DOMContentLoaded', function () {
       link('Ver horarios','https://calendly.com/myphinsurance/30min'),talk(),back()
     ]);
   }
-  function jump(id) {
+  // A form or a page section temporarily takes focus. Resume only when the visitor reopens Gigi.
+  let resumeChat = null;
+  function returnFromForm() {
+    const actions = page === 'pc' && product
+      ? [['Cambiar cobertura',()=>group(topic)],['Cambiar categoría',categories]]
+      : [];
+    show(t('Abrir el formulario no envía tus datos. ¿Quieres continuar con la solicitud o revisar otra opción?',
+           'Opening the form does not submit your information. Would you like to continue your request or review another option?'),
+      [...actions,[t('Volver al formulario','Return to form'),request],talk(),back()]);
+    pending = request;
+  }
+  function jump(id, isForm = false) {
     const dest = byId(id);
     if (!dest) return contact();
+    resumeChat = isForm ? returnFromForm : () => show(
+      t('¿Te quedó alguna duda sobre esta sección?', 'Any questions about this section?'), [book(),talk(),back()]);
     close(false);
     const focus = dest.querySelector('input:not([type="hidden"]):not([name="website"]):not([disabled])') || dest;
     if (focus === dest) dest.setAttribute('tabindex','-1');
@@ -97,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   const productMatch = {
     term:/temporal|term life/i, permanent:/permanente|entera|whole life/i, iul:/\biul\b|indexad/i,
-    final:/gastos finales|funeral/i, family:/proteger familia/i, loan:/hipoteca/i, years:/20 o 30/i,
+    final:/gastos finales|funeral|final expense/i, family:/proteger familia/i, loan:/hipoteca/i, years:/20 o 30/i,
     premium:/^plan premium$/i, elite:/^plan elite$/i, compare:/comparar plan/i,
     liability:/^liability car/i, damage:/full coverage/i, uninsured:/uninsured/i
   };
@@ -117,13 +130,17 @@ document.addEventListener('DOMContentLoaded', function () {
     if (destinations[topic] && topic !== page && !(topic === 'life' && ['lifeGuide','term','final','permanent','iul','benefits'].includes(page)) && (!valid || !valid.length)) {
       return show('La solicitud para esa cobertura está en otra página. ¿Quieres abrirla?', [link('Ir a la página correspondiente',destinations[topic]),talk(),back()]);
     }
-    const match = productMatch[product] && items.find(o=>productMatch[product].test(o.textContent.trim()));
+    const pattern = productMatch[product] || (['loans','review'].includes(product) && page !== 'iul' ? productMatch.iul : null);
+    const matches = pattern ? items.filter(o=>pattern.test(o.textContent.trim())) : [];
+    const match = matches.length === 1 ? matches[0] : null;
     const pick = match || (valid && valid.length === 1 ? valid[0] : null);
+    const keep = field && field.value && (pick ? field.value !== pick.value : valid && !valid.some(o=>o.value===field.value));
+    const note = keep ? t('El formulario ya tiene otra selección. Revísala antes de enviar. ', 'The form has a different selection. Please review it before submitting. ') : '';
     pending = () => {
       if (pick && !field.value) field.value = pick.value;
-      jump(target);
+      jump(target, true);
     };
-    show(t('Revisa el tipo de cobertura y completa el formulario de la página. Un agente puede necesitar más información para cotizar. ¿Quieres abrirlo?', 'Review the coverage and complete the request on this page. An agent may need more details to quote. Ready to continue?'),[[t('Continuar en la página','Continue on this page'),pending],talk(),back()]);
+    show(note + t('Revisa el tipo de cobertura y completa el formulario de la página. Un agente puede necesitar más información para cotizar. ¿Quieres abrirlo?', 'Review the coverage and complete the request on this page. An agent may need more details to quote. Ready to continue?'),[[t('Continuar en la página','Continue on this page'),pending],talk(),back()]);
   }
 
   // Personal and commercial quote selectors use the existing form and its option values.
@@ -167,6 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
     show(answers[key],[...actions,talk(),back()]);
   }
   function categories() {
+    topic = 'pc';
     product = null;
     show('¿Buscas un seguro para ti o para tu negocio?', [['Seguro Comercial',()=>group('commercial')],['Seguro Personal',()=>group('personal')],talk()]);
   }
@@ -186,6 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const btn = document.querySelector('[data-select-category="'+key+'"]');
       if (!btn) return contact();
       close(false);
+      resumeChat = returnFromForm;
       btn.click();
       const field = byId('popupCoverageType');
       if (field && Array.from(field.options).some(o=>o.value === value)) field.value = value;
@@ -241,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
     show('Para una necesidad de largo plazo conviene revisar las primas, los cargos y qué valores están garantizados. ¿Qué quieres comparar?', [['Vida entera',()=>detail('permanent')],['Seguro IUL',()=>detail('iul')],['Temporal o permanente',compareLife],book(),back()]);
   }
   function compareLife() {
-    topic = 'life';
+    topic = 'life'; product = null;
     show('La cobertura temporal tiene un plazo definido. La permanente puede mantenerse mientras se cumplan las condiciones de la póliza. ¿Qué prefieres revisar?', [['Seguro temporal',()=>detail('term')],['Vida entera',()=>detail('permanent')],['Seguro IUL',()=>detail('iul')],['Comparar costo',price],book(),back()]);
   }
   const answers = {
@@ -280,7 +299,9 @@ document.addEventListener('DOMContentLoaded', function () {
   function price() {
     const answer = en ? (commercial ? 'The business activity, revenue, limits and claims history can affect pricing. Compare quotes using the same limits.' : 'Vehicle, drivers, location, limits and deductibles can affect the premium. Compare the same coverage across quotes.') :
       ({life:'La prima depende del monto, el plazo, la edad y la evaluación de la aseguradora. ¿Quieres solicitar una comparación?',health:'Compara la prima mensual después de cualquier ayuda aplicable y lo que pagarías al usar el plan. El costo depende de tu situación y de la zona.',medicare:'Revisa primas, deducibles, copagos y medicamentos. Los costos dependen del plan y del área.',dental:'Compara la prima con el deducible, el máximo anual y la parte que pagarías por cada procedimiento.',vision:'El precio depende de la zona y el plan. Compara también copagos y límites para lentes y armazones.',commercial:'El giro, las ventas y los límites solicitados influyen en la prima comercial.'}[topic] || (page==='pc' ? 'La prima depende del riesgo, los límites y el deducible. Podemos revisar una solicitud según la cobertura que necesites.' : 'El vehículo, los conductores, la ubicación, las coberturas y el deducible pueden cambiar la prima.'));
-    explain(answer,commercial?'quote-factors':en?'pricing':'precio');
+    const label = page === 'pc' && Array.isArray(product) ? product[1] : topic === 'life' && {term:'Seguro temporal',permanent:'Seguro permanente',iul:'Seguro IUL',final:'Gastos finales'}[product];
+    explain(label ? label + '. ' + answer : answer,commercial?'quote-factors':en?'pricing':'precio');
+    if (topic === 'life') pending = request;
   }
   function health() {
     topic = 'health'; product = null;
@@ -361,29 +382,63 @@ document.addEventListener('DOMContentLoaded', function () {
     if (exact) return exact[1];
     if (/^(si|yes|ok|dale|continuar|continue|de acuerdo|sure)$/.test(q)) {
       if (pending) return pending;
+      if (page === 'pc' && choices.some(([label])=>label==='Necesito una póliza')) return ()=>liabilityInfo('existing');
+      if (page === 'pc' && choices.some(([label])=>label==='Ya tengo póliza')) return () => show('¿Ya tienes una póliza vigente?', [['Ya tengo póliza',()=>liabilityInfo('existing')],['Necesito una póliza',glQuote],talk(),back()]);
       return () => show(t('¿Cómo prefieres continuar?','How would you like to proceed?'),[book(),talk(),back()]);
     }
+    if (page === 'pc' && q==='no' && choices.some(([label])=>label==='Necesito una póliza')) return glQuote;
     if (/^(no|no gracias|no thanks|volver|menu|inicio|back|mas|otra opcion|seguir explorando|keep exploring|hola|hi|hello|gracias|thanks|start over)$/.test(q)) return start;
     if (/\b(medicare|medigap|part d|parte d|cumplo 65)\b/.test(q) && !en && (topic!=='medicare' || !notice || !notice.open)) return medicare;
+    if (/agend|\bcita\b|schedule|appointment/.test(q)) return schedule;
     if (/agente|asesor|telefono|llamar|persona real|experto|agent\b|phone|call|human/.test(q)) return contact;
-    if (page==='vision' || topic==='vision') {
-      if (/compar|ambos|diferencia/.test(q)) return ()=>detail('compare');
+    const asksPrice = /precio|cuesta|cuanto (vale|pago|pagaria|sale|es)|^cuanto$|costo|cost\b|price|premium cost|how much|tarifa/.test(q);
+    const asksQuote = /cotiz|presupuesto|quote|solicitud|formulario|apply/.test(q);
+    // Route a named product before generic quote and cost keywords.
+    if (!pc && !en && (asksPrice || asksQuote)) {
+      if (/\b(auto|carro|casa|negocio|comercial|general liability)\b/.test(q)) return pcLink;
+      const next = asksPrice ? price : request;
+      if (/medicare|medigap/.test(q)) return topic === 'medicare' ? next : medicare;
+      const named = [
+        [/\biul\b|indexad/,'life','iul'], [/temporal|term life/,'life','term'],
+        [/entera|permanente|whole life/,'life','permanent'], [/gastos finales|final expense/,'life','final'],
+        [/\bvida\b|life insurance/,'life'], [/obamacare|marketplace|\baca\b|salud|seguro medico/,'health'],
+        [/dental|dentista/,'dental'], [/vision|lentes/,'vision']
+      ].filter(([pattern])=>pattern.test(q));
+      if (new Set(named.map(item=>item[1])).size > 1) return topics;
+      if (named.filter(item=>item[2]).length > 1) return compareLife;
+      if (named.length && named[0][1] === 'vision' && /premium|elite/.test(q)) named[0][2] = q.includes('elite') ? 'elite' : 'premium';
+      if (named.length) return ()=>{
+        const [,target,key] = named[0];
+        product = key || (topic === target ? product : null);
+        topic = target;
+        next();
+      };
+    }
+    if (topic==='vision') {
+      if (/compar|ambos|diferencia/.test(q) && !/vida|dental|medico/.test(q)) return ()=>detail('compare');
       if (/premium|elite/.test(q)) return ()=>detail(q.includes('elite')?'elite':'premium');
     }
     if (topic==='dental' && /espera|waiting/.test(q)) return ()=>detail('waiting');
     if (topic==='dental' && /denti|red|beneficio/.test(q)) return ()=>detail('dentist');
-    if (topic==='life' && /prestamo|retiro/.test(q) && (page==='iul' || /iul/.test(q))) return ()=>detail('loans');
+    if (topic==='life' && /prestamo|retiro/.test(q) && (page==='iul' || ['iul','review','loans'].includes(product) || /iul/.test(q))) return ()=>detail('loans');
     if (topic==='life' && /acumulaci/.test(q)) return ()=>detail('iul');
     if (topic==='life' && /20|30/.test(q) && /ano|plazo/.test(q)) return ()=>detail('years');
-    if (/agend|\bcita\b|schedule|appointment/.test(q)) return schedule;
     if (page === 'pc') {
+      if (/^(ya tengo|ya tengo seguro|tengo poliza|tengo seguro)$/.test(q) && choices.some(([label])=>label==='Ya tengo póliza')) return ()=>liabilityInfo('existing');
+      const pcSelection = (key,pair) => () => {
+        topic = key;
+        product = [key,...pair];
+        if (asksPrice) return price();
+        confirmProduct(product);
+      };
+      if (/auto comercial|commercial auto|carro comercial|vehiculo comercial/.test(q)) return pcSelection('commercial',groups.commercial[1]);
+      if ((asksQuote || asksPrice) && /responsabilidad profesional|professional liability/.test(q)) return pcSelection('commercial',groups.commercial[8]);
       if (/\bcoi\b|certificado|certificate/.test(q)) return ()=>liabilityInfo('coi');
       if (/contrato|asegurado adicional|additional insured/.test(q)) return ()=>liabilityInfo('contract');
       if (/profesional|professional/.test(q)) return ()=>liabilityInfo('professional');
       if (/\bbop\b/.test(q) && /compar|diferencia|cubre|que es/.test(q)) return ()=>liabilityInfo('bop');
       if (/general liability|responsabilidad general|\bcgl\b/.test(q) || (liabilityPage && /que cubre|cubre el seguro/.test(q))) {
-        if (/cotiz|quote|solicitud/.test(q)) return glQuote;
-        if (/precio|cuesta|costo/.test(q)) return ()=>{topic='commercial';product=['commercial',...groups.commercial[0]];price();};
+        if (asksQuote || asksPrice) return pcSelection('commercial',groups.commercial[0]);
         return ()=>liabilityInfo('coverage');
       }
       const key = /comercial|commercial|negocio|business/.test(q) ? 'commercial' : /personal/.test(q) ? 'personal' : null;
@@ -391,12 +446,12 @@ document.addEventListener('DOMContentLoaded', function () {
       const query = q.replace(/coche|carro|automovil/g,'auto').replace(/hogar|vivienda/g,'casa').replace(/renta\b/,'renters');
       for (const k of order) {
         const found = groups[k].find(pair=>pair.some(label=>(' '+query+' ').includes(' '+normalize(label)+' ')) || (pair[1]==='BOP' && /\bbop\b/.test(query)));
-        if (found) return ()=>confirmProduct([k,...found]);
+        if (found) return pcSelection(k,found);
       }
       if (key) return ()=>group(key);
     }
-    if (/precio|cuesta|cuanto|costo|cost\b|price|premium cost|how much|tarifa/.test(q)) return topic==='home' ? topics : price;
-    if (/cotiz|presupuesto|quote|solicitud|formulario|apply/.test(q)) return page==='home' && topic==='home' ? topics : request;
+    if (asksPrice) return topic==='home' ? topics : price;
+    if (asksQuote) return page==='home' && topic==='home' ? topics : request;
     if (en) {
       const match = [
         [/coi|certificat/,'Certificate'],[/spanish|espanol/,'Asesoría'],[/office|address|houston/,'Visit'],[/area|zip/,'Areas'],[/contract/,'Contractor'],[/exclu/,'Limits'],[/limit/ ,commercial?'How do':'Texas'],[/liability only/,'Liability only'],[/cover|insurance|liability/,commercial?'What does':'Compare']
@@ -415,10 +470,12 @@ document.addEventListener('DOMContentLoaded', function () {
       if (/medicare/.test(q)) return medicare;
       if (/dental|dentista/.test(q)) return dental;
       if (/vision|lentes/.test(q)) return vision;
+      if ((topic==='health' || /\baca\b|obamacare|seguro medico|salud/.test(q)) && /perdi|sin cobertura|subsidio|ayuda economica|medicamento|doctores|medicos|doctor\b/.test(q)) {
+        return ()=>{topic='health';detail(/perdi|sin cobertura/.test(q)?'lost':/subsidio|ayuda economica/.test(q)?'subsidy':'drugs');};
+      }
       if (/obamacare|marketplace|\baca\b|salud|seguro medico|health insurance/.test(q)) return health;
-      if (/medicamento|doctores|medicos|doctor\b/.test(q) && ['health','medicare'].includes(topic)) return ()=>detail('drugs');
-      if (/perdi|sin cobertura/.test(q) && topic==='health') return ()=>detail('lost');
-      if (/subsidio|ayuda economica/.test(q) && topic==='health') return ()=>detail('subsidy');
+      if (/medicamento|doctores|medicos|doctor\b/.test(q) && topic==='medicare') return ()=>detail('drugs');
+
       if (/auto|carro|casa|negocio|comercial/.test(q)) return pcLink;
       if (/temporal|permanente|entera|iul|funeral|gastos finales|hipoteca|beneficios en vida/.test(q)) {
         const key = /iul/.test(q)?'iul':/funeral|finales/.test(q)?'final':/hipoteca/.test(q)?'loan':/beneficios/.test(q)?'benefits':/temporal/.test(q)?'term':'permanent';
@@ -450,6 +507,11 @@ document.addEventListener('DOMContentLoaded', function () {
       opened = true;
       if (location.hash === '#gigi-medicare' && notice) medicare();
       else start();
+    }
+    if (resumeChat) {
+      const resume = resumeChat;
+      resumeChat = null;
+      resume();
     }
     if (!auto) body.focus({preventScroll:true});
   }
