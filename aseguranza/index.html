@@ -644,6 +644,6 @@ body:has(#quoteModal.active) #gigiLauncher,body:has(#quoteModal.active) #gigiPan
       document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!modal.classList.contains('active'))return;const nodes=Array.from(modal.querySelectorAll('button,input,select,a[href]')).filter(n=>!n.disabled&&n.getClientRects().length);const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
 });
 </script>
-<script defer src="/assets/gigi-guided-v1.js"></script>
+<script defer src="/assets/gigi-guided-v1.js?v=26997efe"></script>
 </body>
 </html>
