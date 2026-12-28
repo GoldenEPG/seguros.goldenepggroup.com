@@ -1075,7 +1075,20 @@
 }
   </script>
 <meta property="og:locale" content="es_US">
-<style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}</style>
+<style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}
+#gigiPanel.show{left:auto;right:12px;bottom:14px;box-sizing:border-box;width:min(406px,calc(100vw - 24px));height:min(690px,calc(100vh - 30px));height:min(690px,calc(100dvh - 30px));max-height:calc(100dvh - 30px);overflow:hidden;z-index:1000000}
+#gigiPanel #gigiBody{display:block;min-height:0;flex:1 1 auto;max-height:none;overflow-y:auto;scroll-behavior:auto;overflow-anchor:none;padding:12px 14px;overflow-wrap:anywhere}
+#gigiPanel #gigiBody .gigi-msg{font-size:15px;line-height:1.45;margin-bottom:10px;max-width:97%;padding:11px 13px}
+#gigiPanel #gigiBody .gigi-options{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:8px 0}
+#gigiPanel #gigiBody .gigi-option{white-space:normal;line-height:1.3;font-size:15px;padding:9px 12px;min-height:41px;max-width:100%;height:auto}
+#gigiPanel .gigi-head,#gigiPanel .gigi-footer{padding:10px 14px}
+#gigiPanel #gigiInput{font-size:16px;min-width:0}
+#gigiPanel #gigiBody #gigiMedicare>div{max-height:none;overflow:visible}
+#gigiPanel #gigiMedicare{font-size:15px;border-radius:12px;margin-bottom:10px}
+body:has(#quoteModal.active) #gigiLauncher,body:has(#quoteModal.active) #gigiPanel{visibility:hidden}
+@media(max-width:480px),(max-height:620px){#gigiPanel.show{bottom:5px;right:5px;width:min(406px,calc(100vw - 10px));max-height:calc(100dvh - 10px);height:min(690px,calc(100dvh - 10px))}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{padding:7px 10px}#gigiPanel #gigiBody{padding:10px}#gigiPanel .gigi-avatar{width:36px;height:36px}}
+@media(max-height:440px){#gigiPanel.show{overflow:auto}#gigiPanel #gigiBody{min-height:140px;overscroll-behavior:auto}}
+</style>
 </head>
 
 <body>
@@ -1344,7 +1357,7 @@
 
   <div class="floating-actions"><a class="floating-call" href="tel:7136379220">Llamar</a><button class="floating-quote" type="button" data-open-quote>Cotizar</button></div>
   <button class="gigi-launcher" id="gigiLauncher" aria-label="Chatear con Gigi"><img src="/assets/Gigi-Avatar.png" alt="Gigi Assistant"></button>
-  <div class="gigi-panel" id="gigiPanel" aria-hidden="true"><div class="gigi-head"><div class="gigi-avatar"><img src="/assets/Gigi-Avatar.png" alt="Gigi"></div><div class="gigi-headtext"><strong>Gigi</strong><span>Asistente virtual de seguros</span></div><button class="gigi-close" id="gigiClose" aria-label="Cerrar">×</button></div><div class="gigi-body" id="gigiBody"></div><div class="gigi-footer"><div id="gigiPrivacy" lang="es">No compartas números de Medicare o Seguro Social, datos médicos ni de pago. Agendar una cita no te inscribe en ningún plan. <a href="https://goldenepggroup.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacidad</a></div><div class="gigi-inputrow"><input aria-describedby="gigiPrivacy" class="gigi-input" id="gigiInput" type="text" placeholder="Pregúntale a Gigi..."><button class="gigi-send" id="gigiSend" aria-label="Enviar">➜</button></div></div></div>
+  <div class="gigi-panel" id="gigiPanel" data-gigi-page="iul" aria-hidden="true"><div class="gigi-head"><div class="gigi-avatar"><img src="/assets/Gigi-Avatar.png" alt="Gigi"></div><div class="gigi-headtext"><strong>Gigi</strong><span>Asistente virtual de seguros</span></div><button class="gigi-close" id="gigiClose" aria-label="Cerrar">×</button></div><div class="gigi-body" id="gigiBody"></div><div class="gigi-footer"><div id="gigiPrivacy" lang="es">No compartas números de Medicare o Seguro Social, datos médicos ni de pago. Agendar una cita no te inscribe en ningún plan. <a href="https://goldenepggroup.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacidad</a></div><div class="gigi-inputrow"><input aria-describedby="gigiPrivacy" class="gigi-input" id="gigiInput" type="text" placeholder="Pregúntale a Gigi..."><button class="gigi-send" id="gigiSend" aria-label="Enviar">➜</button></div></div></div>
 
   <script>
     const revealItems=document.querySelectorAll('.reveal');const revealObserver=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('revealed');revealObserver.unobserve(entry.target)}})},{threshold:.12});revealItems.forEach(item=>revealObserver.observe(item));
@@ -1371,19 +1384,7 @@
     });
   </script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded',function(){const gigiLauncher=document.getElementById('gigiLauncher'),gigiPanel=document.getElementById('gigiPanel'),gigiClose=document.getElementById('gigiClose'),gigiBody=document.getElementById('gigiBody'),gigiInput=document.getElementById('gigiInput'),gigiSend=document.getElementById('gigiSend'),quoteModal=document.getElementById('quoteModal');const calendlyUrl='https://calendly.com/myphinsurance/30min';let gigiShownOnce=false;
-      function addMessage(text,type='bot'){const div=document.createElement('div');div.className=`gigi-msg ${type}`;div.textContent=text;gigiBody.appendChild(div);gigiBody.scrollTop=gigiBody.scrollHeight}
-      function addHtmlMessage(html){const div=document.createElement('div');div.className='gigi-msg bot';div.innerHTML=html;gigiBody.appendChild(div);gigiBody.scrollTop=gigiBody.scrollHeight}
-      function addOptions(options){const wrap=document.createElement('div');wrap.className='gigi-options';options.forEach(opt=>{const btn=document.createElement('button');btn.type='button';btn.className='gigi-option';btn.textContent=opt.label;btn.addEventListener('click',function(){addMessage(opt.label,'user');opt.action()});wrap.appendChild(btn)});gigiBody.appendChild(wrap);gigiBody.scrollTop=gigiBody.scrollHeight}
-      function pushCalendly(){addHtmlMessage(`<div><p style="margin:0 0 10px 0;">Podemos revisar tus opciones con información real. Agenda una llamada o llama ahora.</p><a href="${calendlyUrl}" target="_blank" rel="noopener" class="gigi-calendly-btn">Agendar llamada</a></div>`);addOptions([{label:'Llamar ahora',action:()=>window.location.href='tel:7136379220'},{label:'Cotizar en la página',action:()=>{document.querySelector('[data-open-quote]').click();gigiPanel.classList.remove('show')}},{label:'Seguro de vida',action:()=>window.location.href='/aseguranza-de-vida/'}])}
-      function resetChat(){gigiBody.innerHTML='';addMessage('Hola, soy Gigi 👋 ¿Qué tipo de seguro de vida quieres revisar?');addOptions([{label:'Seguro Temporal',action:()=>{addMessage('El seguro temporal puede servir para proteger ingresos, hipoteca y familia por años clave.');pushCalendly()}},{label:'Seguro Permanente',action:()=>{addMessage('El seguro permanente puede ayudar con protección de largo plazo y legado familiar.');pushCalendly()}},{label:'Seguro IUL',action:()=>{addMessage('El IUL combina protección de vida con potencial de acumulación, sujeto a reglas de la póliza.');pushCalendly()}},{label:'Gastos Finales',action:()=>{addMessage('El seguro de gastos finales puede ayudar con funeral, cremación o entierro.');pushCalendly()}}])}
-      function openGigi(){if(!gigiShownOnce){resetChat();gigiShownOnce=true}gigiPanel.classList.add('show');gigiPanel.setAttribute('aria-hidden','false')}
-      function closeGigi(){gigiPanel.classList.remove('show');gigiPanel.setAttribute('aria-hidden','true')}
-      gigiLauncher.addEventListener('click',openGigi);gigiClose.addEventListener('click',closeGigi);gigiSend.addEventListener('click',function(){const text=gigiInput.value.trim();if(!text)return;addMessage(text,'user');gigiInput.value='';pushCalendly()});gigiInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();gigiSend.click()}});
-      function startGigiWhenAllowed(){if(!quoteModal||!quoteModal.classList.contains('active')){setTimeout(()=>gigiLauncher.classList.add('show'),20000);setTimeout(()=>{gigiLauncher.classList.add('show');if(!gigiPanel.classList.contains('show'))openGigi()},25000)}else setTimeout(startGigiWhenAllowed,2000)}startGigiWhenAllowed();
-    });
-  </script>
+  <script defer src="/assets/gigi-guided-v1.js"></script>
 
 <script id="life-initial-form-handler">
 document.addEventListener('DOMContentLoaded',function(){

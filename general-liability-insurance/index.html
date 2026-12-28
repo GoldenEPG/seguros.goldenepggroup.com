@@ -1774,7 +1774,20 @@
 @media(max-width:1080px){#coverage .grid-4{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){#coverage .grid-4{grid-template-columns:1fr}}
 </style>
-</meta></meta><style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}</style>
+</meta></meta><style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}
+#gigiPanel.show{left:auto;right:12px;bottom:14px;box-sizing:border-box;width:min(406px,calc(100vw - 24px));height:min(690px,calc(100vh - 30px));height:min(690px,calc(100dvh - 30px));max-height:calc(100dvh - 30px);overflow:hidden;z-index:1000000}
+#gigiPanel #gigiBody{display:block;min-height:0;flex:1 1 auto;max-height:none;overflow-y:auto;scroll-behavior:auto;overflow-anchor:none;padding:12px 14px;overflow-wrap:anywhere}
+#gigiPanel #gigiBody .gigi-msg{font-size:15px;line-height:1.45;margin-bottom:10px;max-width:97%;padding:11px 13px}
+#gigiPanel #gigiBody .gigi-options{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:8px 0}
+#gigiPanel #gigiBody .gigi-option{white-space:normal;line-height:1.3;font-size:15px;padding:9px 12px;min-height:41px;max-width:100%;height:auto}
+#gigiPanel .gigi-head,#gigiPanel .gigi-footer{padding:10px 14px}
+#gigiPanel #gigiInput{font-size:16px;min-width:0}
+#gigiPanel #gigiBody #gigiMedicare>div{max-height:none;overflow:visible}
+#gigiPanel #gigiMedicare{font-size:15px;border-radius:12px;margin-bottom:10px}
+body:has(#quoteModal.active) #gigiLauncher,body:has(#quoteModal.active) #gigiPanel{visibility:hidden}
+@media(max-width:480px),(max-height:620px){#gigiPanel.show{bottom:5px;right:5px;width:min(406px,calc(100vw - 10px));max-height:calc(100dvh - 10px);height:min(690px,calc(100dvh - 10px))}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{padding:7px 10px}#gigiPanel #gigiBody{padding:10px}#gigiPanel .gigi-avatar{width:36px;height:36px}}
+@media(max-height:440px){#gigiPanel.show{overflow:auto}#gigiPanel #gigiBody{min-height:140px;overscroll-behavior:auto}}
+</style>
 </head>
 <body>
 <noscript>
@@ -2179,7 +2192,7 @@
 <button aria-label="Chat with Gigi, Golden EPG Group virtual assistant" class="gigi-launcher" id="gigiLauncher">
 <img alt="Gigi virtual assistant" src="/assets/Gigi-Avatar.png"/>
 </button>
-<div aria-hidden="true" aria-label="Gigi virtual assistant" class="gigi-panel" id="gigiPanel">
+<div aria-hidden="true" aria-label="Gigi virtual assistant" class="gigi-panel" id="gigiPanel" data-gigi-page="gl">
 <div class="gigi-head">
 <div class="gigi-avatar">
 <img alt="Gigi" src="/assets/Gigi-Avatar.png"/>
@@ -2385,68 +2398,7 @@
       }
     });
   </script>
-<script id="gigi-business-assistant">
-document.addEventListener('DOMContentLoaded',function(){
-  const launcher=document.getElementById('gigiLauncher');
-  const panel=document.getElementById('gigiPanel');
-  const closeBtn=document.getElementById('gigiClose');
-  const body=document.getElementById('gigiBody');
-  const input=document.getElementById('gigiInput');
-  const send=document.getElementById('gigiSend');
-  if(!launcher||!panel||!body)return;
-  let initialized=false;
-
-  function addMessage(text,type='bot'){
-    const div=document.createElement('div');
-    div.className='gigi-msg '+type; div.textContent=text;
-    body.appendChild(div); body.scrollTop=body.scrollHeight;
-  }
-  function addOptions(options){
-    const wrap=document.createElement('div'); wrap.className='gigi-options';
-    options.forEach(function(opt){
-      const btn=document.createElement('button'); btn.type='button'; btn.className='gigi-option'; btn.textContent=opt.label;
-      btn.addEventListener('click',function(){addMessage(opt.label,'user'); opt.action();});
-      wrap.appendChild(btn);
-    });
-    body.appendChild(wrap); body.scrollTop=body.scrollHeight;
-  }
-  function go(id){const el=document.getElementById(id); if(el){panel.classList.remove('show');panel.setAttribute('aria-hidden','true');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),100);}}
-  function quote(){go('quote')}
-  function reset(){
-    body.innerHTML='';
-    addMessage('Hi, I’m Gigi 👋 I can help with General Liability, COI requirements, contractors and Spanish assistance.');
-    addOptions([
-      {label:'What does General Liability cover?',action:()=>go('coverage')},
-      {label:'I need a COI',action:()=>go('coi')},
-      {label:'I am a contractor',action:()=>go('who-needs-it')},
-      {label:'More CGL details',action:()=>go('cgl-details')},
-      {label:'Asesoría en Español',action:()=>go('asesoria-en-espanol')},
-      {label:'Request a Quote',action:quote}
-    ]);
-  }
-  function open(){if(!initialized){reset();initialized=true}panel.classList.add('show');panel.setAttribute('aria-hidden','false')}
-  function close(){panel.classList.remove('show');panel.setAttribute('aria-hidden','true')}
-  launcher.addEventListener('click',open); if(closeBtn)closeBtn.addEventListener('click',close);
-  if(send)send.addEventListener('click',function(){
-    const text=(input.value||'').trim(); if(!text)return;
-    addMessage(text,'user'); input.value='';
-    const t=text.toLowerCase();
-    if(t.includes('coi')||t.includes('certificate'))go('coi');
-    else if(t.includes('spanish')||t.includes('español')||t.includes('espanol'))go('asesoria-en-espanol');
-    else if(t.includes('cover')||t.includes('general liability'))go('coverage');
-    else if(t.includes('quote')||t.includes('price')||t.includes('cost'))quote();
-    else addOptions([
-      {label:'Coverage',action:()=>go('coverage')},
-      {label:'COI',action:()=>go('coi')},
-      {label:'FAQ',action:()=>go('faq')},
-      {label:'Get a Quote',action:quote}
-    ]);
-  });
-  if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send.click()}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  setTimeout(()=>launcher.classList.add('show'),5000);
-});
-</script>
+<script defer src="/assets/gigi-guided-v1.js"></script>
 <script id="simple-counter-animation">
 document.addEventListener('DOMContentLoaded',function(){
   const counters=document.querySelectorAll('.stat-number');

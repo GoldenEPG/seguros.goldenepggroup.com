@@ -1,0 +1,392 @@
+// Gigi • guided conversation. Input stays in this page; only explicit actions open a form or link.
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const panel = byId('gigiPanel'), body = byId('gigiBody'), launcher = byId('gigiLauncher');
+  const input = byId('gigiInput'), send = byId('gigiSend'), closeButton = byId('gigiClose');
+  if (!panel || !body || !launcher || !input || !send || !closeButton) return;
+  const page = panel.dataset.gigiPage;
+  const en = document.documentElement.lang.startsWith('en');
+  const t = (es, english) => en ? english : es;
+  const notice = byId('gigiMedicare');
+  if (notice) notice.remove();
+  const pc = ['pc','car','auto','local','business','gl','limits'].includes(page);
+  const commercial = ['business','gl','limits'].includes(page);
+  const number = pc ? '713-530-5543' : '713-637-9220';
+  const agent = t('Hablar con un agente','Speak with an agent');
+  const quote = t('Solicitar cotización','Request a quote');
+  const more = t('Seguir explorando','Keep exploring');
+  const other = 'Otros seguros';
+  let choices = [], options, opened = false, pending = null, topic = page, product = null;
+  const normalize = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  body.setAttribute('role','log');
+  body.setAttribute('aria-live','polite');
+  body.setAttribute('aria-relevant','additions');
+  body.setAttribute('tabindex','0');
+  panel.setAttribute('aria-hidden','true');
+  input.setAttribute('aria-label',t('Pregunta para Gigi','Ask Gigi'));
+  function close(restore = true) {
+    panel.classList.remove('show');
+    panel.setAttribute('aria-hidden','true');
+    launcher.setAttribute('aria-expanded','false');
+    if (restore) launcher.focus({preventScroll:true});
+  }
+  function node(cls, text, parent = body, tag = 'div') {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+  function show(text, list, first) {
+    if (options) options.remove();
+    const msg = node('gigi-msg bot',text);
+    choices = list;
+    options = node('gigi-options','');
+    list.forEach(([label, action]) => {
+      const button = node('gigi-option',label,options,'button');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (button.isConnected) turn(label, action);
+      });
+    });
+    const target = first || msg;
+    requestAnimationFrame(() => {
+      if (choices !== list) return;
+      body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 10;
+    });
+  }
+  function turn(text, action) {
+    const fromInput = document.activeElement === input;
+    node('gigi-msg user',text);
+    pending = null;
+    action();
+    if (!fromInput && panel.classList.contains('show')) body.focus({preventScroll:true});
+  }
+  const back = () => [more, start];
+  const talk = () => [agent, contact];
+  const book = () => [quote, request];
+  const link = (label, url) => [label, () => { window.location.href = url; }];
+  function contact() {
+    const list = [link(t('Llamar al ','Call ') + number,'tel:+1'+number.replace(/-/g,''))];
+    if (!pc) list.push([t('Agendar una llamada','Schedule a call'),schedule]);
+    show(t('Puedes hablar con un agente al '+number+'. ¿Cómo prefieres continuar?', 'You can reach an agent at '+number+'. Would you like to call or request a quote?'),[...list,book(),back()]);
+  }
+  function schedule() {
+    if (pc) return contact();
+    show('Elige un horario disponible en el calendario. Agendar una llamada no activa una póliza.',[
+      link('Ver horarios','https://calendly.com/myphinsurance/30min'),talk(),back()
+    ]);
+  }
+  function jump(id) {
+    const dest = byId(id);
+    if (!dest) return contact();
+    close(false);
+    const focus = dest.querySelector('input:not([type="hidden"]):not([name="website"]):not([disabled])') || dest;
+    if (focus === dest) dest.setAttribute('tabindex','-1');
+    focus.focus({preventScroll:true});
+    dest.scrollIntoView({block:'center'});
+  }
+  function section(id) {
+    return [t('Ver detalles en la página','View details on this page'),()=>jump(id)];
+  }
+  function explain(text,id) {
+    show(text,[...(id && byId(id) ? [section(id)] : []),book(),talk(),back()]);
+  }
+  const productMatch = {
+    term:/temporal|term life/i, permanent:/permanente|entera|whole life/i, iul:/\biul\b|indexad/i,
+    final:/gastos finales|funeral/i, family:/proteger familia/i, loan:/hipoteca/i, years:/20 o 30/i,
+    premium:/^plan premium$/i, elite:/^plan elite$/i, compare:/comparar plan/i,
+    liability:/^liability car/i, damage:/full coverage/i, uninsured:/uninsured/i
+  };
+  const destinations = {life:'/aseguranza-de-vida/',health:'/health-insurance/',dental:'/dental-insurance/',vision:'/vision-insurance/',medicare:'/#gigi-medicare'};
+  function request() {
+    if (page === 'home' && topic === 'home') return topics();
+    if (page === 'pc') return product ? confirmProduct(product) : categories();
+    const target = byId('heroLeadForm') ? 'heroLeadForm' : byId('cotizacion') ? 'cotizacion' : 'quote';
+    const field = byId('heroType');
+    const types = {life:/vida|life/i,health:/ACA|obamacare|marketplace|medico/i,dental:/dental/i,vision:/visi[oó]n|premium|elite/i,medicare:/medicare/i};
+    const items = field ? Array.from(field.options).filter(o=>o.value) : [];
+    const valid = types[topic] && items.filter(o=>types[topic].test(o.textContent));
+    if (destinations[topic] && topic !== page && !(topic === 'life' && ['lifeGuide','term','final','permanent','iul','benefits'].includes(page)) && (!valid || !valid.length)) {
+      return show('La solicitud para esa cobertura está en otra página. ¿Quieres abrirla?', [link('Ir a la página correspondiente',destinations[topic]),talk(),back()]);
+    }
+    const match = productMatch[product] && items.find(o=>productMatch[product].test(o.textContent.trim()));
+    const pick = match || (valid && valid.length === 1 ? valid[0] : null);
+    pending = () => {
+      if (pick && !field.value) field.value = pick.value;
+      jump(target);
+    };
+    show(t('Revisa el tipo de cobertura y completa el formulario de la página. Un agente puede necesitar más información para cotizar. ¿Quieres abrirlo?', 'Review the coverage and complete the request on this page. An agent may need more details to quote. Ready to continue?'),[[t('Continuar en la página','Continue on this page'),pending],talk(),back()]);
+  }
+
+  // Personal and commercial quote selectors use the existing form and its option values.
+  const groups = {
+    personal:[['Auto','Auto'],['Casa','Homeowners'],['Inquilinos','Renters'],['Condominio','Condo'],['Casa móvil','Mobile Home'],['Inundación','Flood'],['Mascotas','Pet'],['Bote','Boat']],
+    commercial:[['Responsabilidad general','General Liability'],['Auto comercial','Commercial Auto'],['Póliza para negocios (BOP)','BOP'],['Compensación laboral','Workers Comp'],['Propiedad comercial','Commercial Property'],['Riesgos cibernéticos','Commercial Cyber'],['Umbrella','Umbrella'],['Fianza','Bond'],['Responsabilidad profesional','Professional Liability'],['Exceso de responsabilidad','Excess Liability']]
+  };
+  function categories() {
+    product = null;
+    show('¿Buscas un seguro para ti o para tu negocio?', [['Seguro Comercial',()=>group('commercial')],['Seguro Personal',()=>group('personal')],talk()]);
+  }
+  function group(key, offset = 0) {
+    topic = key;
+    product = null;
+    const list = groups[key].slice(offset,offset+4).map(([label,value])=>[label,()=>confirmProduct([key,label,value])]);
+    if (offset+4 < groups[key].length) list.push(['Más opciones',()=>group(key,offset+4)]);
+    if (offset) list.push(['Opciones anteriores',()=>group(key,offset-4)]);
+    show(key === 'commercial' ? '¿Qué cobertura necesitas para tu negocio?' : '¿Qué quieres proteger con tu seguro personal?', [...list,['Cambiar categoría',categories],talk()]);
+  }
+  function confirmProduct(selection) {
+    product = selection;
+    const [key,label,value] = selection;
+    pending = () => {
+      const btn = document.querySelector('[data-select-category="'+key+'"]');
+      if (!btn) return contact();
+      close(false);
+      btn.click();
+      const field = byId('popupCoverageType');
+      if (field && Array.from(field.options).some(o=>o.value === value)) field.value = value;
+    };
+    show('Elegiste '+label+'. ¿Quieres continuar al formulario con esta opción o cambiar de cobertura?', [['Continuar al formulario',pending],['Cambiar cobertura',()=>group(key)],['Cambiar categoría',categories],talk()]);
+  }
+
+  function topics() {
+    product = null;
+    show('¿Qué tipo de seguro te interesa?', [['Seguro de Vida',life],['ACA (Obamacare)',health],['Medicare',medicare],['Dental y visión',dentalVision],['Auto, casa y comercial',pcLink],talk()]);
+  }
+  function pcLink() {
+    show('Para auto, hogar y negocios puedes elegir el tipo de seguro en nuestra página de coberturas o llamar al 713-530-5543.',[link('Ver seguros personales y comerciales','/aseguranza/'),link('Llamar al 713-530-5543','tel:+17135305543'),back()]);
+  }
+  function life() {
+    topic = 'life'; product = null;
+    const options = [
+      ['Protección',protection],['Planificación a largo plazo',planning],['Ambos',compareLife],
+      ['Gastos finales',()=>detail('final')],['Comparar costo',price],[other,topics],talk()
+    ];
+    const focus = {
+      final:['¿Qué quieres revisar sobre gastos finales?', [['Mi familia',()=>detail('family')],['Mi funeral',()=>detail('final')],['Funeral o cremación',()=>detail('funeral')]]],
+      iul:['¿Qué te interesa del seguro de vida indexado (IUL)?',[['Potencial de acumulación',()=>detail('iul')],['Revisar mi póliza IUL',()=>detail('review')],['Préstamos y retiros',()=>detail('loans')]]],
+      term:['¿Qué quieres proteger con un seguro temporal?',familyOptions()],
+      permanent:['¿Qué te gustaría revisar sobre el seguro permanente?', [['Vida entera',()=>detail('permanent')],['Seguro IUL',()=>detail('iul')],['Comparar con temporal',compareLife]]],
+      benefits:['¿Qué quieres conocer sobre el seguro de vida?',[['Beneficios en vida',()=>detail('benefits')],['Protección familiar',protection],['Comparar opciones',compareLife]]]
+    }[page];
+    if (focus) return show(focus[0],[...focus[1],['Comparar costo',price],book(),[other,topics],talk()]);
+    if (page === 'life' || page === 'home' || page === 'health') return show('¿Buscas protección para tu familia, planificación a largo plazo o ambas?',options);
+    show('¿Qué opción de seguro de vida te gustaría revisar?', [['Seguro temporal',()=>detail('term')],['Seguro permanente',()=>detail('permanent')],['Seguro IUL',()=>detail('iul')],...options.slice(3)]);
+  }
+  function familyOptions() {
+    return [['Mi familia',()=>detail('family')],['Mi hipoteca',()=>detail('loan')],['20 o 30 años',()=>detail('years')]];
+  }
+  function protection() {
+    topic = 'life';
+    show('Podemos empezar por el tiempo que tu familia dependería de tus ingresos. ¿Qué quieres proteger?', [...familyOptions(),book(),back()]);
+  }
+  function planning() {
+    topic = 'life';
+    show('Para una necesidad de largo plazo conviene revisar las primas, los cargos y qué valores están garantizados. ¿Qué quieres comparar?', [['Vida entera',()=>detail('permanent')],['Seguro IUL',()=>detail('iul')],['Temporal o permanente',compareLife],book(),back()]);
+  }
+  function compareLife() {
+    topic = 'life';
+    show('La cobertura temporal tiene un plazo definido. La permanente puede mantenerse mientras se cumplan las condiciones de la póliza. ¿Qué prefieres revisar?', [['Seguro temporal',()=>detail('term')],['Vida entera',()=>detail('permanent')],['Seguro IUL',()=>detail('iul')],['Comparar costo',price],book(),back()]);
+  }
+  const answers = {
+    term:'Para elegir el plazo, considera cuándo terminarán tus principales obligaciones familiares. Revisa también las condiciones de renovación y conversión.',
+    permanent:'En vida entera, compara la prima, el beneficio por fallecimiento y los valores garantizados en el contrato.',
+    family:'Considera los años de ingresos que tu familia necesitaría reemplazar, las deudas pendientes y la cobertura que ya tienes.',
+    loan:'Compara el saldo y los años que faltan de tu hipoteca con el monto y la duración de la cobertura.',
+    years:'Si la obligación dura 25 años, un plazo de 20 podría dejar cinco años sin protección. Compara el costo de ambos plazos con el mismo monto asegurado.',
+    final:'Para gastos finales, revisa el monto de cobertura y si el beneficio es inmediato o gradual. Depende de la póliza.',
+    funeral:'Compara el presupuesto de cremación o entierro y los gastos adicionales. Una póliza de vida y un contrato funerario tienen condiciones distintas.',
+    iul:'En un IUL, la acreditación de intereses puede depender de un índice y de límites contractuales. La acumulación no está garantizada y los cargos reducen el valor.',
+    review:'Pide una ilustración actualizada y compara los cargos, las primas previstas y la duración proyectada de la cobertura. No envíes tu póliza por el chat.',
+    loans:'Los retiros y préstamos pueden reducir el valor y el beneficio de la póliza. Pide una ilustración con y sin retiros.',
+    benefits:'Algunas pólizas permiten anticipar una parte del beneficio bajo ciertas condiciones. Revisa los requisitos y cuánto quedaría para tus beneficiarios.',
+    drugs:'Confirma que el médico y la ubicación estén en la red del plan. Revisa también la lista de medicamentos cubiertos y los requisitos de autorización. No escribas datos médicos aquí.',
+    lost:'La pérdida de cobertura puede dar acceso a un período especial según la causa y la fecha. Un agente puede revisar los plazos y la documentación contigo.',
+    coverage:'Compara el deducible, los copagos, el máximo de bolsillo y la red de proveedores además de la prima mensual.',
+    subsidy:'La ayuda para la prima depende, entre otros factores, del ingreso estimado y del tamaño del hogar. Un agente puede ayudarte a revisar los requisitos.',
+    turning:'Si pronto cumples 65 años, conviene revisar tus fechas de inscripción y si tienes cobertura por empleo antes de decidir.',
+    existing:'Para revisar tu plan actual, compara la red, los medicamentos cubiertos, los costos y los períodos en que puedes hacer cambios.',
+    basic:'Puedes empezar por conocer las diferencias entre Medicare Original y Medicare Advantage, y revisar por separado la cobertura de medicamentos.',
+    dentist:'Verifica que tu dentista participe en la red del plan y revisa el máximo anual, el deducible y las condiciones para tratamientos mayores.',
+    waiting:'Los períodos de espera pueden variar por plan y procedimiento. Antes de elegir, confirma la fecha efectiva y las condiciones del servicio que necesitas.',
+    premium:'En Plan Premium, revisa la frecuencia de los exámenes y los límites para lentes y armazones. Puedes consultar el detalle en la página.',
+    elite:'En Plan Elite, revisa la red y las condiciones para lentes de contacto o armazones. Puedes ver los beneficios en la página.',
+    compare:'Compara Premium y Elite para el mismo código postal. Revisa los copagos, la frecuencia de uso y los límites de cada beneficio.',
+    liability:'La responsabilidad civil de auto puede cubrir daños a terceros por los que seas responsable. Para daños a tu propio vehículo revisa otras coberturas.',
+    damage:'Para tu auto, compara colisión y cobertura amplia, sus deducibles y las exclusiones de cada opción.',
+    uninsured:'La cobertura para conductores sin seguro o con seguro insuficiente puede ayudar si el responsable no tiene suficiente cobertura. Revisa límites y deducibles.'
+  };
+  function detail(key) {
+    product = key;
+    const id = {premium:'plan-premium',elite:'plan-elite',compare:'comparison',term:'vida-temporal',permanent:'vida-entera',iul:'vida-iul',final:'gastos-finales',liability:'coberturas'}[key];
+    explain(answers[key],id);
+  }
+  function price() {
+    const answer = en ? (commercial ? 'The business activity, revenue, limits and claims history can affect pricing. Compare quotes using the same limits.' : 'Vehicle, drivers, location, limits and deductibles can affect the premium. Compare the same coverage across quotes.') :
+      ({life:'La prima depende del monto, el plazo, la edad y la evaluación de la aseguradora. ¿Quieres solicitar una comparación?',health:'Compara la prima mensual después de cualquier ayuda aplicable y lo que pagarías al usar el plan. El costo depende de tu situación y de la zona.',medicare:'Revisa primas, deducibles, copagos y medicamentos. Los costos dependen del plan y del área.',dental:'Compara la prima con el deducible, el máximo anual y la parte que pagarías por cada procedimiento.',vision:'El precio depende de la zona y el plan. Compara también copagos y límites para lentes y armazones.',commercial:'El giro, las ventas y los límites solicitados influyen en la prima comercial.'}[topic] || (page==='pc' ? 'La prima depende del riesgo, los límites y el deducible. Podemos revisar una solicitud según la cobertura que necesites.' : 'El vehículo, los conductores, la ubicación, las coberturas y el deducible pueden cambiar la prima.'));
+    explain(answer,commercial?'quote-factors':en?'pricing':'precio');
+  }
+  function health() {
+    topic = 'health'; product = null;
+    show('¿Qué te gustaría revisar de un plan médico del Mercado (ACA u Obamacare)?', [['Necesito menor costo',price],['Ayuda para la prima',()=>detail('subsidy')],['Busco mejor cobertura',()=>detail('coverage')],['Doctores y medicamentos',()=>detail('drugs')],['Perdí mi cobertura',()=>detail('lost')],['Medicare',medicare],book(),[other,topics],talk()]);
+  }
+  function medicare() {
+    if (!notice) return show('Para consultar Medicare, abre la sección con el aviso y las opciones de orientación.',[link('Abrir sección de Medicare','/#gigi-medicare'),back()]);
+    const first = topic !== 'medicare' || !notice.isConnected || !notice.open;
+    topic = 'medicare'; product = null;
+    if (first) {
+      notice.open = true;
+      body.appendChild(notice);
+    }
+    show('¿Qué te gustaría revisar de Medicare? No compartas tu número ni datos médicos.', [['Ya tengo Medicare',()=>detail('existing')],['Cumplo 65 pronto',()=>detail('turning')],['Solo estoy explorando',()=>detail('basic')],['Doctores y medicamentos',()=>detail('drugs')],['Comparar costos',price],talk(),back()],first ? notice : null);
+  }
+  function dentalVision() {
+    show('¿Qué cobertura te interesa revisar?', [['Dental',dental],['Visión',vision],['Ambas',()=>show('Podemos revisar cada cobertura por separado. ¿Por cuál quieres empezar?', [['Dental',dental],['Visión',vision],talk(),back()])],back()]);
+  }
+  function dental() {
+    topic = 'dental'; product = null;
+    show('¿Qué necesitas saber del seguro dental?', [['Red y beneficios',()=>detail('dentist')],['Períodos de espera',()=>detail('waiting')],['Comparar costo',price],book(),[other,topics],talk()]);
+  }
+  function vision() {
+    topic = 'vision'; product = null;
+    show('¿Qué plan de visión te gustaría revisar?', [['Plan Premium',()=>detail('premium')],['Plan Elite',()=>detail('elite')],['Comparar ambos planes',()=>detail('compare')],book(),[other,topics],talk()]);
+  }
+
+  function guide() {
+    const items = commercial ? [
+      ['What does liability cover?', 'General liability can cover certain third-party injury and property damage claims. Compare the limits and exclusions in the actual policy.',page==='limits'?'coverage-basics':'coverage'],
+      ['Certificate of Insurance (COI)','A certificate summarizes existing coverage. It does not add coverage. Compare contract requirements with the policy and endorsements.','coi'],
+      ['Contractor requirements','Review the required limits and endorsements in your contract before requesting a certificate.',page==='limits'?'contracts':'who-needs-it'],
+      ['Limits and exclusions','Check the per-occurrence limit and aggregate separately. Review excluded activities before relying on coverage.',page==='limits'?'exclusions':'coverage'],
+      ['How do limits work?','A per-occurrence limit applies to one covered occurrence. An aggregate can cap payments across covered claims during a policy period.','limits'],
+      ['Quote checklist','Prepare a description of operations, payroll, revenue and any contract requirements for your agent.','quote-checklist'],
+      ['More coverage details','Compare exclusions, deductibles and any endorsements your contract requires.','cgl-details']
+    ] : [
+      ['Compare auto coverages','Liability can cover injuries or damage to others. Collision and comprehensive cover different types of damage to your own car.','coverage'],
+      ['Texas 30/60/25 limits','These figures describe separate bodily injury limits per person and per accident, then property damage per accident. Review the examples on this page.','texas-liability'],
+      ['Liability only','Liability alone generally does not pay for damage to your own car. Check lender requirements if you finance or lease.','coverage'],
+      ['Areas you serve','Our office is in Houston. Coverage availability depends on your ZIP code and insurer.','areas']
+    ];
+    items.push(['Visit the Houston office','Our office is at 6666 Harwin Dr., Suite 157, Houston, TX 77036. Call before your visit to confirm availability.','office'],['Asesoría en Español','Puedes consultar la sección en español o hablar con un agente al 713-530-5543.','asesoria-en-espanol']);
+    return items.filter(a=>byId(a[2])).map(([label,text,id])=>[label,()=>explain(text,id)]);
+  }
+  function car() {
+    topic = 'car';
+    const list = [['Responsabilidad civil de auto',()=>detail('liability')],['Daños a mi auto',()=>detail('damage')],['Conductores sin seguro',()=>detail('uninsured')],['¿Qué afecta el precio?',price]];
+    if (byId('limites-texas')) list.push(['Límites 30/60/25 de Texas',()=>explain('Los tres importes corresponden a lesiones por persona, lesiones por accidente y daños materiales por accidente. Puedes ver el ejemplo en la guía.','limites-texas')],['Ver la oficina en Houston',()=>explain('Estamos en 6666 Harwin Dr., Suite 157, Houston, TX 77036. Llama para confirmar disponibilidad.','oficina')]);
+    show('¿Qué quieres revisar de tu seguro de auto?', [...list,book(),talk()]);
+  }
+  function start() {
+    topic = page; product = null;
+    if (en) return show(commercial?'What would you like to know about liability insurance?':'What would you like to review about car insurance?', [...guide(),['What affects price?',price],book(),talk()]);
+    if (page === 'pc') return categories();
+    if (page === 'car') return car();
+    if (page === 'home') return topics();
+    if (page === 'health') return health();
+    if (page === 'vision') return vision();
+    if (page === 'dental') return dental();
+    life();
+  }
+  function interpret(raw) {
+    const q = normalize(raw);
+    const exact = choices.find(([label])=>normalize(label)===q);
+    if (exact) return exact[1];
+    if (/^(si|yes|ok|dale|continuar|continue|de acuerdo|sure)$/.test(q)) {
+      if (pending) return pending;
+      return () => show(t('¿Cómo prefieres continuar?','How would you like to proceed?'),[book(),talk(),back()]);
+    }
+    if (/^(no|no gracias|no thanks|volver|menu|inicio|back|mas|otra opcion|seguir explorando|keep exploring|hola|hi|hello|gracias|thanks|start over)$/.test(q)) return start;
+    if (/\b(medicare|medigap|part d|parte d|cumplo 65)\b/.test(q) && !en && (topic!=='medicare' || !notice || !notice.open)) return medicare;
+    if (/agente|asesor|telefono|llamar|persona real|experto|agent\b|phone|call|human/.test(q)) return contact;
+    if (/agend|cita\b|schedule|appointment/.test(q)) return schedule;
+    if (page === 'pc') {
+      const key = /comercial|commercial|negocio|business/.test(q) ? 'commercial' : /personal/.test(q) ? 'personal' : null;
+      const order = key ? [key] : topic==='commercial' ? ['commercial','personal'] : ['personal','commercial'];
+      const query = q.replace(/coche|carro|automovil/g,'auto').replace(/hogar|vivienda/g,'casa').replace(/renta\b/,'renters');
+      for (const k of order) {
+        const found = groups[k].find(pair=>pair.some(label=>(' '+query+' ').includes(' '+normalize(label)+' ')) || (pair[1]==='BOP' && /\bbop\b/.test(query)));
+        if (found) return ()=>confirmProduct([k,...found]);
+      }
+      if (key) return ()=>group(key);
+    }
+    if (/precio|cuesta|cuanto|costo|cost\b|price|premium cost|how much|tarifa/.test(q)) return page==='home' && topic==='home' ? topics : price;
+    if (/cotiz|presupuesto|quote|solicitud|formulario|apply/.test(q)) return page==='home' && topic==='home' ? topics : request;
+    if (en) {
+      const match = [
+        [/coi|certificat/,'Certificate'],[/spanish|espanol/,'Asesoría'],[/office|address|houston/,'Visit'],[/area|zip/,'Areas'],[/contract/,'Contractor'],[/exclu/,'Limits'],[/limit/ ,commercial?'How do':'Texas'],[/liability only/,'Liability only'],[/cover|insurance|liability/,commercial?'What does':'Compare']
+      ].find(([re])=>re.test(q));
+      const found = match && guide().find(([label])=>label.startsWith(match[1]));
+      if (found) return found[1];
+    } else if (page === 'car') {
+      if (/sin seguro|uninsured/.test(q)) return ()=>detail('uninsured');
+      if (/responsabilidad|liability/.test(q)) return ()=>detail('liability');
+      if (/dano|colision|full coverage/.test(q)) return ()=>detail('damage');
+    } else if (!pc) {
+      if (topic==='medicare') {
+        if (/\b65\b/.test(q)) return ()=>detail('turning');
+        if (/ya tengo|mi plan/.test(q)) return ()=>detail('existing');
+      }
+      if (/medicare/.test(q)) return medicare;
+      if (/dental|dentista/.test(q)) return dental;
+      if (/vision|lentes/.test(q)) return vision;
+      if (/obamacare|marketplace|\baca\b|salud|seguro medico|health insurance/.test(q)) return health;
+      if (/medicamento|doctores|medicos|doctor\b/.test(q) && ['health','medicare'].includes(topic)) return ()=>detail('drugs');
+      if (/perdi|sin cobertura/.test(q) && topic==='health') return ()=>detail('lost');
+      if (/subsidio|ayuda economica/.test(q) && topic==='health') return ()=>detail('subsidy');
+      if (/auto|carro|casa|negocio|comercial/.test(q)) return pcLink;
+      if (/temporal|permanente|entera|iul|funeral|gastos finales|hipoteca|beneficios en vida/.test(q)) {
+        const key = /iul/.test(q)?'iul':/funeral|finales/.test(q)?'final':/hipoteca/.test(q)?'loan':/beneficios/.test(q)?'benefits':/temporal/.test(q)?'term':'permanent';
+        return ()=>{topic='life';detail(key);};
+      }
+      if (/familia|proteccion/.test(q) && topic==='life') return protection;
+      if (/vida|life insurance/.test(q)) return life;
+      if (/comparar/.test(q) && topic==='life') return compareLife;
+    }
+    const alternatives = choices.filter(([label])=>![more,agent,quote].includes(label)).slice(0,3);
+    return ()=>show(t('No identifiqué la consulta. Elige un tema o pide ayuda a un agente sin enviar datos personales.', 'I couldn’t match that question. Choose a topic or speak with an agent. Please omit personal details.'),[...alternatives,talk(),back()]);
+  }
+  function submit() {
+    const text = input.value.trim();
+    if (!text) return;
+    const action = interpret(text);
+    input.value = '';
+    turn(text,action);
+  }
+  function blocked() {
+    return document.querySelector('#quoteModal.active, #leadOverlay.show, dialog[open]');
+  }
+  function open(auto = false) {
+    if (blocked()) return;
+    panel.classList.add('show');
+    panel.setAttribute('aria-hidden','false');
+    launcher.setAttribute('aria-expanded','true');
+    if (!opened) {
+      opened = true;
+      if (location.hash === '#gigi-medicare' && notice) medicare();
+      else start();
+    }
+    if (!auto) body.focus({preventScroll:true});
+  }
+  launcher.addEventListener('click',()=>open());
+  closeButton.addEventListener('click',()=>close());
+  send.addEventListener('click',e=>{e.preventDefault(); submit();});
+  input.addEventListener('keydown',e=>{
+    if (e.key === 'Enter' && !e.isComposing) {e.preventDefault(); submit();}
+  });
+  panel.addEventListener('keydown',e=>{if (e.key === 'Escape') close();});
+  setTimeout(()=>launcher.classList.add('show'),2000);
+  const modal = byId('quoteModal');
+  if (modal) new MutationObserver(()=>{
+    if (modal.classList.contains('active') && panel.classList.contains('show')) close(false);
+  }).observe(modal,{attributes:true,attributeFilter:['class']});
+  if (location.hash === '#gigi-medicare' && notice) {
+    launcher.classList.add('show');
+    open();
+  } else if (page === 'home' || page === 'life') {
+    setTimeout(()=>{
+      if (!opened && !document.hidden && document.activeElement === document.body && !document.querySelector('form:focus-within')) open(true);
+    },25000);
+  }
+});

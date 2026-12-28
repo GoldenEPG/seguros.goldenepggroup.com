@@ -1763,7 +1763,20 @@
   line-height:1.5!important;
 }
 </style>
-</meta></meta><style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}</style>
+</meta></meta><style id="gigiNoticeStyles">#gigiPanel.show{display:flex;flex-direction:column;max-height:calc(100vh - 120px);max-height:min(674px,calc(100dvh - 120px));bottom:clamp(100px,100dvh - 690px,285px);overflow:auto}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{flex:none}#gigiPanel #gigiBody{min-height:114px;overflow:auto;overscroll-behavior:contain}#gigiPrivacy{font:400 13px/1.35 system-ui,sans-serif;color:#243e56;text-align:left;margin:0 0 9px}#gigiPrivacy a{color:#064d75;text-decoration:underline;font-weight:600}body:has(#gigiPanel.show) #gigiLauncher{visibility:hidden}@media(max-height:730px){#gigiPanel.show{bottom:10px;max-height:calc(100dvh - 20px);z-index:1000000}}@media(max-width:480px){#gigiPanel.show{bottom:76px;max-height:calc(100dvh - 86px)}#gigiPanel .gigi-footer{padding:8px 12px}}@media(max-height:640px){#gigiPanel.show{bottom:6px;max-height:calc(100dvh - 12px)}#gigiPanel #gigiMedicare>div{max-height:90px}}
+#gigiPanel.show{left:auto;right:12px;bottom:14px;box-sizing:border-box;width:min(406px,calc(100vw - 24px));height:min(690px,calc(100vh - 30px));height:min(690px,calc(100dvh - 30px));max-height:calc(100dvh - 30px);overflow:hidden;z-index:1000000}
+#gigiPanel #gigiBody{display:block;min-height:0;flex:1 1 auto;max-height:none;overflow-y:auto;scroll-behavior:auto;overflow-anchor:none;padding:12px 14px;overflow-wrap:anywhere}
+#gigiPanel #gigiBody .gigi-msg{font-size:15px;line-height:1.45;margin-bottom:10px;max-width:97%;padding:11px 13px}
+#gigiPanel #gigiBody .gigi-options{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:8px 0}
+#gigiPanel #gigiBody .gigi-option{white-space:normal;line-height:1.3;font-size:15px;padding:9px 12px;min-height:41px;max-width:100%;height:auto}
+#gigiPanel .gigi-head,#gigiPanel .gigi-footer{padding:10px 14px}
+#gigiPanel #gigiInput{font-size:16px;min-width:0}
+#gigiPanel #gigiBody #gigiMedicare>div{max-height:none;overflow:visible}
+#gigiPanel #gigiMedicare{font-size:15px;border-radius:12px;margin-bottom:10px}
+body:has(#quoteModal.active) #gigiLauncher,body:has(#quoteModal.active) #gigiPanel{visibility:hidden}
+@media(max-width:480px),(max-height:620px){#gigiPanel.show{bottom:5px;right:5px;width:min(406px,calc(100vw - 10px));max-height:calc(100dvh - 10px);height:min(690px,calc(100dvh - 10px))}#gigiPanel .gigi-head,#gigiPanel .gigi-footer{padding:7px 10px}#gigiPanel #gigiBody{padding:10px}#gigiPanel .gigi-avatar{width:36px;height:36px}}
+@media(max-height:440px){#gigiPanel.show{overflow:auto}#gigiPanel #gigiBody{min-height:140px;overscroll-behavior:auto}}
+</style>
 </head>
 <body>
 <noscript>
@@ -2474,7 +2487,7 @@
 <button aria-label="Chat with Gigi, Golden EPG Group virtual assistant" class="gigi-launcher" id="gigiLauncher">
 <img alt="Gigi virtual assistant" src="/assets/Gigi-Avatar.png"/>
 </button>
-<div aria-hidden="true" aria-label="Gigi virtual assistant" class="gigi-panel" id="gigiPanel">
+<div aria-hidden="true" aria-label="Gigi virtual assistant" class="gigi-panel" id="gigiPanel" data-gigi-page="business">
 <div class="gigi-head">
 <div class="gigi-avatar">
 <img alt="Gigi" src="/assets/Gigi-Avatar.png"/>
@@ -2680,218 +2693,7 @@
       }
     });
   </script>
-<script id="gigi-business-assistant">
-document.addEventListener('DOMContentLoaded',function(){
-  const launcher=document.getElementById('gigiLauncher');
-  const panel=document.getElementById('gigiPanel');
-  const closeBtn=document.getElementById('gigiClose');
-  const body=document.getElementById('gigiBody');
-  const input=document.getElementById('gigiInput');
-  const send=document.getElementById('gigiSend');
-
-  if(!launcher || !panel || !body) return;
-
-  let initialized=false;
-
-  function addMessage(text,type='bot'){
-    const div=document.createElement('div');
-    div.className='gigi-msg '+type;
-    div.textContent=text;
-    body.appendChild(div);
-    body.scrollTop=body.scrollHeight;
-  }
-
-  function addHtml(html){
-    const div=document.createElement('div');
-    div.className='gigi-msg bot';
-    div.innerHTML=html;
-    body.appendChild(div);
-    body.scrollTop=body.scrollHeight;
-  }
-
-  function addOptions(options){
-    const wrap=document.createElement('div');
-    wrap.className='gigi-options';
-
-    options.forEach(function(opt){
-      const btn=document.createElement('button');
-      btn.type='button';
-      btn.className='gigi-option';
-      btn.textContent=opt.label;
-      btn.addEventListener('click',function(){
-        addMessage(opt.label,'user');
-        opt.action();
-      });
-      wrap.appendChild(btn);
-    });
-
-    body.appendChild(wrap);
-    body.scrollTop=body.scrollHeight;
-  }
-
-  function scrollToSection(id){
-    const el=document.getElementById(id);
-    if(el){
-      panel.classList.remove('show');
-      panel.setAttribute('aria-hidden','true');
-      setTimeout(function(){
-        el.scrollIntoView({behavior:'smooth',block:'start'});
-      },120);
-    }
-  }
-
-  function quoteAction(){
-    addHtml(
-      '<strong>Ready for a business liability review?</strong><br>' +
-      'You can complete the quote form on this page or call <a href="tel:7135305543" style="font-weight:900;color:#003366;">713-530-5543</a>.' +
-      '<br><button type="button" class="gigi-action" id="gigiQuoteAction">Go to Quote Form</button>'
-    );
-
-    setTimeout(function(){
-      const btn=document.getElementById('gigiQuoteAction');
-      if(btn){
-        btn.addEventListener('click',function(){
-          scrollToSection('quote');
-        });
-      }
-    },20);
-  }
-
-  function spanishFlow(){
-    addMessage('Claro. Podemos orientarte en español paso a paso sobre Business Liability, General Liability y requisitos de COI.');
-    addOptions([
-      {
-        label:'Ver Asesoría en Español',
-        action:function(){scrollToSection('asesoria-en-espanol')}
-      },
-      {
-        label:'Solicitar cotización',
-        action:quoteAction
-      },
-      {
-        label:'Llamar 713-530-5543',
-        action:function(){window.location.href='tel:7135305543'}
-      }
-    ]);
-  }
-
-  function resetChat(){
-    body.innerHTML='';
-    addMessage('Hi, I’m Gigi 👋 I can help you understand business liability insurance and guide you to the right section of this page.');
-    addOptions([
-      {
-        label:'What does General Liability cover?',
-        action:function(){
-          addMessage('General Liability may help with covered third-party bodily injury, property damage, personal or advertising injury, and certain products/completed operations exposures. Actual coverage depends on the issued policy.');
-          addOptions([
-            {label:'See Coverage Details',action:function(){scrollToSection('coverage')}},
-            {label:'Get a Quote',action:quoteAction}
-          ]);
-        }
-      },
-      {
-        label:'I need a Certificate of Insurance (COI)',
-        action:function(){
-          addMessage('A COI is evidence of insurance. It does not create or expand coverage beyond the policy. Additional insured, waiver and other requirements must be supported by the policy and applicable endorsements.');
-          addOptions([
-            {label:'See COI Guidance',action:function(){scrollToSection('coi')}},
-            {label:'Request a Quote',action:quoteAction}
-          ]);
-        }
-      },
-      {
-        label:'I’m a contractor or service business',
-        action:function(){
-          addMessage('For contractors and service businesses, the exact operations, payroll, sales, subcontractors, job sites and contract requirements can affect underwriting and pricing.');
-          addOptions([
-            {label:'Who Needs Coverage?',action:function(){scrollToSection('who-needs-it')}},
-            {label:'Quote Checklist',action:function(){scrollToSection('quote-checklist')}},
-            {label:'Get a Quote',action:quoteAction}
-          ]);
-        }
-      },
-      {
-        label:'Asesoría en Español',
-        action:spanishFlow
-      }
-    ]);
-  }
-
-  function openGigi(){
-    if(!initialized){
-      resetChat();
-      initialized=true;
-    }
-    panel.classList.add('show');
-    panel.setAttribute('aria-hidden','false');
-  }
-
-  function closeGigi(){
-    panel.classList.remove('show');
-    panel.setAttribute('aria-hidden','true');
-  }
-
-  launcher.addEventListener('click',openGigi);
-  if(closeBtn) closeBtn.addEventListener('click',closeGigi);
-
-  if(send){
-    send.addEventListener('click',function(){
-      const text=(input.value||'').trim();
-      if(!text) return;
-      addMessage(text,'user');
-      input.value='';
-
-      const lower=text.toLowerCase();
-
-      if(lower.includes('español') || lower.includes('espanol') || lower.includes('spanish')){
-        spanishFlow();
-      }else if(lower.includes('coi') || lower.includes('certificate')){
-        addMessage('For Certificate of Insurance questions, review the COI section. A COI must reflect the actual policy and endorsements.');
-        addOptions([
-          {label:'See COI Guidance',action:function(){scrollToSection('coi')}},
-          {label:'Get a Quote',action:quoteAction}
-        ]);
-      }else if(lower.includes('contractor') || lower.includes('construction') || lower.includes('remodel')){
-        addMessage('Contractor underwriting often depends on the exact work performed, payroll, subcontractors, job locations and requested limits.');
-        addOptions([
-          {label:'Quote Checklist',action:function(){scrollToSection('quote-checklist')}},
-          {label:'Get a Quote',action:quoteAction}
-        ]);
-      }else if(lower.includes('quote') || lower.includes('cost') || lower.includes('price')){
-        quoteAction();
-      }else{
-        addMessage('I can guide you to General Liability coverage, COI requirements, contractor information, quote factors, or Spanish assistance.');
-        addOptions([
-          {label:'Coverage',action:function(){scrollToSection('coverage')}},
-          {label:'COI',action:function(){scrollToSection('coi')}},
-          {label:'Quote Factors',action:function(){scrollToSection('quote-factors')}},
-          {label:'Asesoría en Español',action:spanishFlow}
-        ]);
-      }
-    });
-  }
-
-  if(input){
-    input.addEventListener('keydown',function(e){
-      if(e.key==='Enter'){
-        e.preventDefault();
-        send.click();
-      }
-    });
-  }
-
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape' && panel.classList.contains('show')){
-      closeGigi();
-    }
-  });
-
-  /* Show launcher after a short delay; do not force the panel open. */
-  setTimeout(function(){
-    launcher.classList.add('show');
-  },5000);
-});
-</script>
+<script defer src="/assets/gigi-guided-v1.js"></script>
 <script id="simple-counter-animation">
 document.addEventListener('DOMContentLoaded',function(){
   const counters=document.querySelectorAll('.stat-number');
