@@ -10,7 +10,7 @@ h3{font-size:1.18em;line-height:1.33;color:var(--blue)}
 a{color:#13577c;text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{color:var(--bronze)}:focus-visible{outline:3px solid #2597dc;outline-offset:4px}
 .jump{position:absolute;left:-500px}.jump:focus{top:0;left:0;background:white;padding:12px}
-header{background:#000;border-bottom:3px solid var(--gold);color:white}
+header{background:#051528;border-bottom:3px solid var(--gold);color:white}
 .brand img{width:103px}
 .mast,nav,.foot,.cta .wrap,.more{display:flex;align-items:center;gap:32px}
 .mast{justify-content:space-between}.mast nav{margin-left:auto}
